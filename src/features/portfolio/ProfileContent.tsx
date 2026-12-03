@@ -1,47 +1,126 @@
-export function ProfileContent() {
+import { DownloadIcon, MailIcon } from '../../shared/ui/icons';
+import { DeliveryTrace } from './DeliveryTrace';
+const stack = [
+  ['Languages', ['Go', 'Python', 'Ruby', 'Java']],
+  ['Backend', ['REST', 'gRPC', 'WebSocket', 'Microservices', 'Event-driven systems']],
+  ['Data & messaging', ['MySQL', 'PostgreSQL', 'MongoDB', 'Firebase', 'Redis', 'Kafka']],
+  [
+    'Infrastructure',
+    [
+      'AWS',
+      'Alibaba Cloud',
+      'Google Cloud Platform (GCP, bootcamp)',
+      'Docker',
+      'Kubernetes',
+      'Argo CD',
+    ],
+  ],
+  ['Observability', ['Prometheus', 'Grafana', 'Jaeger', 'OpenTelemetry']],
+] as const;
+export function Hero() {
   return (
-    <>
-      <section className="hero" aria-labelledby="intro">
-        <p className="location">Software engineer · Jakarta, Indonesia</p>
-        <h1 id="intro">Oka Aryanata</h1>
-        <p className="intro">
-          I build Go services and help keep them running in production. Most recently, I worked on
-          real-time messaging, Kubernetes deployments, and release automation.
+    <section className="wrap hero" aria-labelledby="intro">
+      <div>
+        <p className="who">
+          <strong>Oka Aryanata</strong>, software engineer in Jakarta, Indonesia
+        </p>
+        <h1 id="intro">I build Go services and help keep them running in production.</h1>
+        <p className="lead">
+          Most recently, I worked on real-time messaging, Kubernetes deployments, and release
+          automation.
         </p>
         <div className="actions">
           <a className="button primary" href="Oka_Aryanata_CV.pdf" download>
+            <DownloadIcon />
             Download CV (PDF)
           </a>
           <a className="button" href="mailto:okaaryanata@gmail.com">
+            <MailIcon />
             Email me
           </a>
         </div>
-      </section>
-      <section id="summary" className="section split">
-        <div>
-          <h2>About</h2>
+        <p className="social">
+          <a href="https://github.com/okaaryanata">GitHub</a>
+          <a href="https://www.linkedin.com/in/oka-aryanata-64b6279a/">LinkedIn</a>
+        </p>
+      </div>
+      <DeliveryTrace />
+    </section>
+  );
+}
+export function CaseStudy() {
+  return (
+    <section className="band case" id="deployment-case-study" aria-labelledby="case-heading">
+      <div className="wrap">
+        <article>
+          <p className="kind">Engineering case study</p>
+          <h2 id="case-heading">Automating deployments for a real-time chat app</h2>
+          <dl>
+            <dt>Problem</dt>
+            <dd>
+              Releases depended on developers logging into servers and starting application
+              containers with <code>docker run</code>.
+            </dd>
+            <dt>My contribution</dt>
+            <dd>
+              I helped the team move deployments into CI/CD. On the Kubernetes side, I maintained
+              deployment manifests and troubleshot application workloads.
+            </dd>
+            <dt>Outcome</dt>
+            <dd>
+              Once the automated workflow was in place, developers could release the app without
+              starting containers manually on servers.
+            </dd>
+          </dl>
+        </article>
+        <div className="flow">
+          <div className="lane">
+            <p>Before</p>
+            <ol>
+              <li>Developer logs into a server</li>
+              <li>
+                Runs <code>docker run</code> by hand
+              </li>
+              <li>Application starts</li>
+            </ol>
+          </div>
+          <div className="lane after">
+            <p>After</p>
+            <ol>
+              <li>Change goes into CI/CD</li>
+              <li>Automated workflow deploys it</li>
+              <li>Application starts</li>
+            </ol>
+          </div>
         </div>
-        <div className="summary">
-          <p>
-            I’ve spent <strong>6+ years</strong> building backend services, primarily in Go. I’ve
-            worked on REST and gRPC APIs, WebSocket messaging, and background jobs. On a real-time
-            messaging product, I investigated delivery issues and how read status gets out of sync
-            across devices.
+      </div>
+    </section>
+  );
+}
+export function Experience() {
+  return (
+    <section className="wrap block" id="experience" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+      <div className="about" id="summary">
+        <p>
+          I’ve spent <strong>6+ years</strong> building backend services, primarily in Go. I’ve
+          worked on REST and gRPC APIs, WebSocket messaging, and background jobs. On a real-time
+          messaging product, I investigated delivery issues and how read status gets out of sync
+          across devices.
+        </p>
+        <p>
+          I’ve managed Kubernetes workloads on AWS and Alibaba Cloud and helped move manual Docker
+          releases to CI/CD. I use metrics and distributed traces to investigate production issues,
+          and I work with teammates on code reviews, mentoring, and breaking down tasks.
+        </p>
+      </div>
+      <ol className="timeline">
+        <li>
+          <p className="when">
+            <b aria-hidden="true">2025</b>
+            <span>Mar 2025 – Nov 2026</span>
           </p>
-          <p>
-            I’ve managed Kubernetes workloads on AWS and Alibaba Cloud and helped move manual Docker
-            releases to CI/CD. I use metrics and distributed traces to investigate production
-            issues, and I work with teammates on code reviews, mentoring, and breaking down tasks.
-          </p>
-        </div>
-      </section>
-      <section id="experience" className="section split">
-        <div>
-          <h2>Experience</h2>
-        </div>
-        <div className="timeline">
           <article>
-            <p className="dates">Mar 2025 – Nov 2026</p>
             <h3>Backend Engineer</h3>
             <p className="company">PT. Citra International Digital</p>
             <ul>
@@ -66,8 +145,13 @@ export function ProfileContent() {
               </li>
             </ul>
           </article>
+        </li>
+        <li>
+          <p className="when">
+            <b aria-hidden="true">2021</b>
+            <span>Jan 2021 – Jan 2025</span>
+          </p>
           <article>
-            <p className="dates">Jan 2021 – Jan 2025</p>
             <h3>Backend Engineer</h3>
             <p className="company">PT. Lunaria Annua Teknologi</p>
             <ul>
@@ -85,8 +169,13 @@ export function ProfileContent() {
               </li>
             </ul>
           </article>
+        </li>
+        <li>
+          <p className="when">
+            <b aria-hidden="true">2020</b>
+            <span>Jan 2020 – Dec 2020</span>
+          </p>
           <article>
-            <p className="dates">Jan 2020 – Dec 2020</p>
             <h3>Backend Engineer</h3>
             <p className="company">PT. Forstok Teknologi Indonesia</p>
             <ul>
@@ -100,8 +189,13 @@ export function ProfileContent() {
               </li>
             </ul>
           </article>
+        </li>
+        <li>
+          <p className="when">
+            <b aria-hidden="true">2019</b>
+            <span>Mar 2019 – Sep 2019</span>
+          </p>
           <article>
-            <p className="dates">Mar 2019 – Sep 2019</p>
             <h3>Full Stack Engineer</h3>
             <p className="company">PT. Harmonix Teknologi Peentar</p>
             <ul>
@@ -109,42 +203,31 @@ export function ProfileContent() {
               <li>Collaborated on Java-based projects for Kimia Farma Indonesia.</li>
             </ul>
           </article>
+        </li>
+      </ol>
+    </section>
+  );
+}
+export function Training() {
+  return (
+    <>
+      <section className="band soft" id="skills" aria-labelledby="skills-heading">
+        <div className="wrap two">
+          <h2 id="skills-heading">Tech stack</h2>
+          <dl className="skills">
+            {stack.map(([group, names]) => (
+              <div key={group}>
+                <dt>{group}</dt>
+                {names.map((name) => (
+                  <dd key={name}>{name}</dd>
+                ))}
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
-      <section className="section split" id="skills">
-        <div>
-          <h2>Tech Stack</h2>
-        </div>
-        <dl className="skills">
-          <div>
-            <dt>Languages</dt>
-            <dd>Go · Python · Ruby · Java</dd>
-          </div>
-          <div>
-            <dt>Backend</dt>
-            <dd>REST · gRPC · WebSocket · Microservices · Event-driven systems</dd>
-          </div>
-          <div>
-            <dt>Data &amp; messaging</dt>
-            <dd>MySQL · PostgreSQL · MongoDB · Firebase · Redis · Kafka</dd>
-          </div>
-          <div>
-            <dt>Infrastructure</dt>
-            <dd>
-              AWS · Alibaba Cloud · Google Cloud Platform (GCP, bootcamp) · Docker · Kubernetes ·
-              Argo CD
-            </dd>
-          </div>
-          <div>
-            <dt>Observability</dt>
-            <dd>Prometheus · Grafana · Jaeger · OpenTelemetry</dd>
-          </div>
-        </dl>
-      </section>
-      <section className="section split" id="certifications">
-        <div>
-          <h2>Certifications and training</h2>
-        </div>
+      <section className="wrap block two" id="certifications" aria-labelledby="training-heading">
+        <h2 id="training-heading">Certifications and training</h2>
         <dl className="credentials">
           <div>
             <dt>Certified Practical DevOps Engineer</dt>
@@ -170,31 +253,6 @@ export function ProfileContent() {
             <dd>EC-Council · 2017</dd>
           </div>
         </dl>
-      </section>
-      <section
-        className="section split"
-        id="deployment-case-study"
-        aria-labelledby="case-studies-heading"
-      >
-        <div>
-          <h2 id="case-studies-heading">Engineering Case Study</h2>
-        </div>
-        <article className="summary">
-          <h3>Automating deployments for a real-time chat app</h3>
-          <p>
-            <strong>Problem.</strong> Releases depended on developers logging into servers and
-            starting application containers with <code>docker run</code>.
-          </p>
-          <p>
-            <strong>My contribution.</strong> I helped the team move deployments into CI/CD. On the
-            Kubernetes side, I maintained deployment manifests and troubleshot application
-            workloads.
-          </p>
-          <p>
-            <strong>Outcome.</strong> Once the automated workflow was in place, developers could
-            release the app without starting containers manually on servers.
-          </p>
-        </article>
       </section>
     </>
   );

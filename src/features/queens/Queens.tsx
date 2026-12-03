@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { queenSteps } from '../algorithms/core';
+import { Choices } from '../../shared/ui/Choices';
 export function Queens() {
   const [size, setSize] = useState(8),
     [columns, setColumns] = useState<number[]>([]),
@@ -46,18 +47,12 @@ export function Queens() {
   return (
     <>
       <div className="controls">
-        <label>
-          Board size
-          <select
-            aria-label="Board size"
-            value={size}
-            onChange={(e) => reset(Number(e.target.value))}
-          >
-            {[4, 5, 6, 7, 8].map((n) => (
-              <option key={n}>{n}</option>
-            ))}
-          </select>
-        </label>
+        <Choices
+          label="Board size"
+          value={size}
+          options={[4, 5, 6, 7, 8].map((n) => [n, String(n)])}
+          onChange={reset}
+        />
         <button className="button primary" disabled={busy} onClick={() => void solve()}>
           Solve
         </button>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { findPath } from '../algorithms/core';
 import { presetWalls } from './preset';
+import { Choices } from '../../shared/ui/Choices';
 export function Maze() {
   const [walls, setWalls] = useState(presetWalls),
     [start, setStart] = useState(15),
@@ -63,14 +64,19 @@ export function Maze() {
   return (
     <>
       <div className="controls">
-        <label>
-          Grid tool
-          <select value={tool} onChange={(e) => setTool(e.target.value)}>
-            <option value="wall">Toggle wall</option>
-            <option value="start">Move start</option>
-            <option value="finish">Move finish</option>
-          </select>
-        </label>
+        <Choices
+          label="Grid tool"
+          value={tool}
+          options={[
+            ['wall', 'Toggle wall'],
+            ['start', 'Move start'],
+            ['finish', 'Move finish'],
+          ]}
+          onChange={setTool}
+        />
+        <button className="button primary" disabled={busy} onClick={() => void compare()}>
+          Run BFS and A*
+        </button>
         <button
           className="button"
           onClick={() => {
@@ -90,9 +96,6 @@ export function Maze() {
           }}
         >
           Clear walls
-        </button>
-        <button className="button primary" disabled={busy} onClick={() => void compare()}>
-          Run BFS and A*
         </button>
         <button className="button" onClick={() => reset('Search stopped.')}>
           Stop

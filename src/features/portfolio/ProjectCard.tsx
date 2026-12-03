@@ -8,6 +8,7 @@ export function ProjectCard({
   actions,
   status = '',
   badge,
+  size,
 }: {
   id?: string;
   category: string;
@@ -17,18 +18,19 @@ export function ProjectCard({
   actions: ReactNode;
   status?: string;
   badge?: string;
+  size: 'feature' | 'third' | 'half';
 }) {
   return (
-    <article className="project" id={id}>
-      <div className={'project-visual' + (id === 'cat-gifs' ? ' cat-visual' : '')}>{visual}</div>
-      <div className="project-copy">
-        <div className="project-meta">
-          <p className="location">{category}</p>
-          {badge && <span className="project-badge">{badge}</span>}
-        </div>
+    <article className={'card ' + size} id={id}>
+      <div className={'card-visual' + (id ? ' visual-' + id : '')}>{visual}</div>
+      <div className="card-copy">
+        <p className="kind">
+          {category}
+          {badge && <span className="badge">{badge}</span>}
+        </p>
         <h3>{title}</h3>
         <p>{description}</p>
-        <div className="project-footer">
+        <div className="card-footer">
           <div className="actions">{actions}</div>
           <p className="status" role="status">
             {status}

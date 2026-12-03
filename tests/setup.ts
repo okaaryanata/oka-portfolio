@@ -18,6 +18,12 @@ if (typeof window !== 'undefined') {
       disconnect() {}
     },
   );
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: () => {},
+  });
+  Object.defineProperty(window, 'scrollTo', { writable: true, value: () => {} });
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn((query: string) => ({
@@ -30,6 +36,9 @@ if (typeof window !== 'undefined') {
   });
 }
 afterEach(() => {
-  if (typeof document !== 'undefined') cleanup();
+  if (typeof document !== 'undefined') {
+    cleanup();
+    history.replaceState(null, '', '/');
+  }
   vi.restoreAllMocks();
 });

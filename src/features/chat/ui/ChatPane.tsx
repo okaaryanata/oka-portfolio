@@ -57,6 +57,16 @@ export function ChatPane({
       history.current.scrollTop = history.current.scrollHeight;
   }, [state?.messages, filter, detail]);
   useEffect(() => {
+    const element = history.current;
+    if (!element) return;
+    // Messages can arrive while this demo is hidden, when the history cannot scroll.
+    const observer = new ResizeObserver(() => {
+      if (atBottom.current) element.scrollTop = element.scrollHeight;
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
       if (submitting) {
         event.preventDefault();
