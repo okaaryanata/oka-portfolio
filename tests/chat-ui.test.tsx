@@ -103,6 +103,48 @@ test('unread stays on the list until eligible detail viewing', async (t) => {
     expect(app.store('b').repository.read().operations[0].payload.action).toBe('read'),
   );
 });
+test('a hidden chat demo does not mark messages as read', async (t) => {
+  const app = await setup();
+  t.onTestFinished(async () => {
+    app.unmount();
+    await app.stores.cleanup();
+  });
+  await act(() =>
+    app.store('b').call('snapshot', { type: 'snapshot', revision: 1, messages: [message()] }),
+  );
+  const b = app.pane('b');
+  // A hidden element has an empty box, which is what the projects page does to other demos.
+  app.container.hidden = true;
+  fireEvent.click(await b.findByLabelText('Open conversation with Demo A, 1 unread message'));
+  await b.findByText('hello', { selector: '.chat-text' });
+  fireEvent.scroll(window);
+  await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+  expect(app.store('b').repository.read().operations).toHaveLength(0);
+});
+test('the history returns to the newest message when the chat is shown again', async (t) => {
+  const original = globalThis.ResizeObserver;
+  const watched = new Map<Element, () => void>();
+  globalThis.ResizeObserver = class {
+    constructor(private callback: ResizeObserverCallback) {}
+    observe(element: Element) {
+      watched.set(element, () => this.callback([], this));
+    }
+    unobserve() {}
+    disconnect() {}
+  };
+  const app = await setup();
+  t.onTestFinished(async () => {
+    globalThis.ResizeObserver = original;
+    app.unmount();
+    await app.stores.cleanup();
+  });
+  const history = app.container.querySelector<HTMLElement>('[data-account="b"] .chat-history')!;
+  vi.spyOn(history, 'scrollHeight', 'get').mockReturnValue(900);
+  history.scrollTop = 0;
+  expect(watched.has(history)).toBe(true);
+  act(() => watched.get(history)!());
+  expect(history.scrollTop).toBe(900);
+});
 test('pinned and starred views return to all messages before returning to the list', async (t) => {
   const app = await setup();
   t.onTestFinished(async () => {

@@ -4,7 +4,9 @@ import { Sudoku } from '../src/features/sudoku/Sudoku';
 import { Queens } from '../src/features/queens/Queens';
 import { Maze } from '../src/features/maze/Maze';
 import { Booking } from '../src/features/booking/Booking';
-import { ProjectGallery } from '../src/features/portfolio/ProjectGallery';
+import { DeliveryTrace } from '../src/features/portfolio/DeliveryTrace';
+import { Home } from '../src/pages/Home';
+import { Projects } from '../src/pages/Projects';
 import { Contact } from '../src/features/portfolio/Contact';
 import { Layout } from '../src/shared/ui/Layout';
 import { CatViewer } from '../src/features/cats/CatViewer';
@@ -133,7 +135,7 @@ test('8-Queens preserves 64 squares through completion and supports reset/size c
   ).toHaveLength(8);
   fireEvent.click(screen.getByText('Reset'));
   expect([...container.querySelectorAll('.square')].every((s) => !s.textContent)).toBe(true);
-  fireEvent.change(screen.getByLabelText('Board size'), { target: { value: '4' } });
+  fireEvent.click(screen.getByRole('radio', { name: '4' }));
   expect(container.querySelectorAll('.square')).toHaveLength(16);
 });
 test('changing a maze cancels an active search without stale completion', async () => {
@@ -168,41 +170,219 @@ test('booking confirms the first arrival and reset cancels pending claims', asyn
     vi.useRealTimers();
   }
 });
-for (const narrow of [false, true])
-  test(`all seven gallery cards have the shared footer on ${narrow ? 'mobile' : 'desktop'}`, () => {
-    vi.stubGlobal(
-      'matchMedia',
-      vi.fn((query: string) => ({
-        matches: query.includes('900px') && narrow,
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })),
-    );
-    const { container } = render(<ProjectGallery />);
-    const seen = new Set<string>();
-    for (let page = 0; page < 7; page++) {
-      const cards = container.querySelectorAll('.project');
-      expect(cards).toHaveLength(narrow || page === 3 ? 1 : 2);
-      for (const card of cards) {
-        seen.add(card.querySelector('h3')!.textContent);
-        expect(card.querySelector('.project-footer .actions')).not.toBeNull();
-        expect(card.querySelector('.project-footer .status')).not.toBeNull();
-      }
-      const next = screen.getByLabelText('Next projects');
-      if (next.hasAttribute('disabled')) break;
-      fireEvent.click(next);
-    }
-    expect(seen.size).toBe(7);
-    expect(screen.getByRole('heading', { name: 'Svaha Marketplace' })).toBeInTheDocument();
-    expect(screen.getByText('Coming soon')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open marketplace preview' })).toHaveAttribute(
-      'href',
-      'marketplace/index.html',
-    );
-    expect(screen.getByText('Projects 7 of 7')).toBeInTheDocument();
-    expect(screen.queryByText('Original solver')).not.toBeInTheDocument();
-    expect(screen.queryByText('Original collection')).not.toBeInTheDocument();
+test('the home page shows all seven projects at once, each demo link opening its own demo', () => {
+  const { container } = render(<Home />);
+  const titles = [...container.querySelectorAll('.card h3')].map((title) => title.textContent);
+  expect(titles).toEqual([
+    'IM Chat Demo',
+    'Svaha Marketplace',
+    'Maze & Pathfinding',
+    'N-Queens Visualizer',
+    'Booking Conflict Simulator',
+    'Sudoku Solver',
+    'Cat GIFs',
+  ]);
+  for (const [name, target] of [
+    ['Try the chat demo', 'chat-section'],
+    ['Explore pathfinding', 'maze-section'],
+    ['Try N-Queens', 'queens-section'],
+    ['Run the booking demo', 'booking-section'],
+    ['Open full solver', 'sudoku-section'],
+    ['Open GIF viewer', 'cats-section'],
+  ])
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', 'projects.html#' + target);
+  expect(screen.getByRole('link', { name: 'Open marketplace preview' })).toHaveAttribute(
+    'href',
+    'marketplace/index.html',
+  );
+  expect(screen.getByText('Coming soon')).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: /(Next|Previous) projects/ }),
+  ).not.toBeInTheDocument();
+});
+test('the home page keeps every section anchor that other links point to', () => {
+  const { container } = render(<Home />);
+  for (const id of [
+    'summary',
+    'work',
+    'experience',
+    'skills',
+    'certifications',
+    'projects',
+    'contact',
+    'deployment-case-study',
+    'im-chat',
+    'sudoku',
+    'cat-gifs',
+    'svaha-marketplace',
+  ])
+    expect(container.querySelector('#' + id), id).not.toBeNull();
+});
+function placeSections(reached: string[]) {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return { top: reached.includes(this.id) ? 0 : 5000, bottom: 0, height: 0 } as DOMRect;
   });
+}
+const currentLinks = () =>
+  [...document.querySelectorAll('header nav a[aria-current]')].map((link) => link.textContent);
+test('the header tab follows the section being read and groups related sections', () => {
+  const reached: string[] = [];
+  placeSections(reached);
+  render(<Home />);
+  expect(currentLinks()).toEqual([]);
+  for (const [section, tab] of [
+    ['work', 'Work'],
+    ['deployment-case-study', 'Work'],
+    ['experience', 'Experience'],
+    ['projects', 'Projects'],
+    ['skills', 'Skills'],
+    ['certifications', 'Skills'],
+    ['contact', 'Contact'],
+  ]) {
+    reached.push(section);
+    fireEvent.scroll(window);
+    expect(currentLinks(), section).toEqual([tab]);
+  }
+});
+test('Contact is the current tab at the bottom of the page', () => {
+  placeSections(['work']);
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(3000);
+  vi.stubGlobal('scrollY', 3000 - window.innerHeight);
+  try {
+    render(<Home />);
+    expect(currentLinks()).toEqual(['Contact']);
+  } finally {
+    vi.stubGlobal('scrollY', 0);
+  }
+});
+test('the phone menu opens, closes on Escape with focus returned, and closes after a choice', () => {
+  render(<Layout>Content</Layout>);
+  const button = screen.getByRole('button', { name: 'Open menu' });
+  fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(button).toHaveFocus();
+  fireEvent.click(button);
+  fireEvent.click(screen.getByRole('link', { name: 'Experience' }));
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(button);
+  fireEvent.click(document.body);
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+});
+const prefersReducedMotion = (reduced: boolean) =>
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn(() => ({ matches: reduced })),
+  );
+test('the delivery trace shows the finished state without animation under reduced motion', () => {
+  prefersReducedMotion(true);
+  const { container } = render(<DeliveryTrace />);
+  expect(container.querySelector('.trace')).toHaveAttribute('data-step', '3');
+  fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
+  expect(container.querySelector('.trace')).toHaveAttribute('data-step', '3');
+});
+test('the delivery trace plays from sending to read and can be replayed', async () => {
+  prefersReducedMotion(false);
+  vi.useFakeTimers();
+  try {
+    const { container } = render(<DeliveryTrace />);
+    const step = () => container.querySelector('.trace')!.getAttribute('data-step');
+    expect(step()).toBe('0');
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(step()).toBe('1');
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(step()).toBe('3');
+    fireEvent.click(screen.getByRole('button', { name: 'Replay' }));
+    expect(step()).toBe('0');
+  } finally {
+    vi.useRealTimers();
+  }
+});
+test('the menu stays open when the tapped icon is swapped out during the click', () => {
+  const { container } = render(<Layout>Content</Layout>);
+  const button = screen.getByRole('button', { name: 'Open menu' });
+  fireEvent.click(button);
+  // A browser applies the click while it bubbles, so the tapped icon is gone before it ends.
+  const icon = document.createElement('i');
+  icon.addEventListener('click', () => icon.remove());
+  container.querySelector('header')!.append(icon);
+  fireEvent.click(icon);
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+});
+test('opening the home page at a section scrolls to it', () => {
+  const scrolled: string[] = [];
+  vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
+    scrolled.push(this.id);
+  });
+  history.replaceState(null, '', '#projects');
+  render(<Home />);
+  expect(scrolled).toEqual(['projects']);
+});
+test('changing demo moves focus to its heading, but opening the page does not', () => {
+  history.replaceState(null, '', '#queens-section');
+  render(<Projects />);
+  expect(document.body).toHaveFocus();
+  go('#booking-section');
+  expect(screen.getByRole('heading', { name: 'One slot. Two requests.' })).toHaveFocus();
+});
+const shownDemos = () =>
+  [...document.querySelectorAll<HTMLElement>('main section.demo:not([hidden])')].map((s) => s.id);
+function go(hash: string) {
+  act(() => {
+    history.replaceState(null, '', hash || location.pathname);
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+}
+test('the projects page shows only the demo named in the address and colours its tab', () => {
+  history.replaceState(null, '', '#queens-section');
+  render(<Projects />);
+  expect(shownDemos()).toEqual(['queens-section']);
+  expect(currentLinks()).toEqual(['N-Queens']);
+  go('#booking-section');
+  expect(shownDemos()).toEqual(['booking-section']);
+  expect(currentLinks()).toEqual(['Booking']);
+  go('#main');
+  expect(shownDemos()).toEqual(['booking-section']);
+  go('');
+  expect(shownDemos()).toEqual(['maze-section']);
+});
+test('an unknown address falls back to pathfinding without starting the other demos', () => {
+  const fetch = vi.fn();
+  vi.stubGlobal('fetch', fetch);
+  history.replaceState(null, '', '#nothing');
+  const { container } = render(<Projects />);
+  expect(shownDemos()).toEqual(['maze-section']);
+  expect(container.querySelector('#chat-app')).toBeNull();
+  expect(container.querySelector('#sudoku-app')).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});
+test('what was typed in a demo survives switching to another and back', () => {
+  history.replaceState(null, '', '#sudoku-section');
+  render(<Projects />);
+  fireEvent.change(screen.getByLabelText('Row 1, column 3'), { target: { value: '4' } });
+  go('#queens-section');
+  go('#sudoku-section');
+  expect(screen.getByLabelText('Row 1, column 3')).toHaveValue('4');
+});
+test('each demo links to its neighbours', () => {
+  history.replaceState(null, '', '#queens-section');
+  render(<Projects />);
+  expect(screen.getByRole('link', { name: 'Previous: Pathfinding' })).toHaveAttribute(
+    'href',
+    '#maze-section',
+  );
+  expect(screen.getByRole('link', { name: 'Next: Booking' })).toHaveAttribute(
+    'href',
+    '#booking-section',
+  );
+});
+test('the maze tool is chosen from visible options and moves the start', () => {
+  render(<Maze />);
+  fireEvent.click(screen.getByRole('radio', { name: 'Move start' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Open, row 1, column 1' }));
+  expect(screen.getByRole('button', { name: 'Start, row 1, column 1' })).toBeInTheDocument();
+});
 for (const theme of ['light', 'dark'])
   test(`email icon works in ${theme} theme`, async () => {
     document.documentElement.dataset.theme = theme;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ProjectCard } from './ProjectCard';
 import { findPath } from '../algorithms/core';
 import { presetWalls } from '../maze/preset';
@@ -8,6 +8,16 @@ import { errorMessage } from '../../shared/api';
 const queenColumns = [0, 4, 7, 5, 2, 6, 1, 3];
 const walls = presetWalls(),
   route = new Set(findPath({ width: 15, height: 9, start: 15, finish: 133, walls }, true).path);
+const chatPreview = (
+  <div className="chat-preview" aria-hidden="true">
+    <span className="own">
+      Can you check the release?<small>10:02 · Read</small>
+    </span>
+    <span>
+      On it. Logs look clean.<small>10:03</small>
+    </span>
+  </div>
+);
 function SimpleCard({ index }: { index: number }) {
   const data = [
     {
@@ -17,12 +27,7 @@ function SimpleCard({ index }: { index: number }) {
         'Try two live clients, message actions, typing, and delivery receipts. Go, WebSockets, and SQLite.',
       href: 'chat-section',
       button: 'Try the chat demo',
-      visual: (
-        <div className="chat-preview-messages">
-          <span>Demo A · Hello!</span>
-          <span>Demo B · Hi there.</span>
-        </div>
-      ),
+      visual: chatPreview,
     },
     {
       category: 'Graph search',
@@ -32,7 +37,7 @@ function SimpleCard({ index }: { index: number }) {
       href: 'maze-section',
       button: 'Explore pathfinding',
       visual: (
-        <div id="maze-preview" aria-hidden="true">
+        <div className="maze-preview" aria-hidden="true">
           {Array.from({ length: 135 }, (_, i) => (
             <span
               key={i}
@@ -58,7 +63,7 @@ function SimpleCard({ index }: { index: number }) {
       href: 'queens-section',
       button: 'Try N-Queens',
       visual: (
-        <div id="queens-preview" aria-hidden="true">
+        <div className="queens-preview" aria-hidden="true">
           {Array.from({ length: 64 }, (_, i) => (
             <span key={i} className={(Math.floor(i / 8) + (i % 8)) % 2 ? 'alt' : ''}>
               {queenColumns[Math.floor(i / 8)] === i % 8 ? '♛' : ''}
@@ -98,8 +103,12 @@ function SimpleCard({ index }: { index: number }) {
     <ProjectCard
       {...data}
       id={index === 0 ? 'im-chat' : undefined}
+      size={index === 0 ? 'feature' : 'third'}
       actions={
-        <a className="button" href={'projects.html#' + data.href}>
+        <a
+          className={index === 0 ? 'button primary' : 'button'}
+          href={'projects.html#' + data.href}
+        >
           {data.button}
         </a>
       }
@@ -135,11 +144,12 @@ function SudokuCard() {
   return (
     <ProjectCard
       id="sudoku"
+      size="half"
       category="Constraint solving"
       title="Sudoku Solver"
       description="Solve the sample puzzle here, or enter your own clues in the full solver."
       visual={
-        <div id="board" aria-hidden="true">
+        <div className="sudoku-preview" aria-hidden="true">
           {cells.map((c, i) => (
             <span key={i} className={c && sample[i] === '0' ? 'filled' : ''}>
               {c || ''}
@@ -152,7 +162,9 @@ function SudokuCard() {
           <button className="button" disabled={busy} onClick={() => void solve()}>
             {busy ? 'Solving…' : solved ? 'Reset sample' : 'Solve sample'}
           </button>
-          <a href="projects.html#sudoku-section">Open full solver</a>
+          <a className="text-link" href="projects.html#sudoku-section">
+            Open full solver
+          </a>
         </>
       }
       status={status}
@@ -164,6 +176,7 @@ function CatCard() {
   return (
     <ProjectCard
       id="cat-gifs"
+      size="half"
       category="Just for fun"
       title="Cat GIFs"
       description="Enjoy a random cat GIF from CATAAS, or open the full GIF viewer."
@@ -192,7 +205,9 @@ function CatCard() {
           <button className="button" disabled={cat.busy} onClick={() => void cat.load()}>
             Another cat
           </button>
-          <a href="projects.html#cats-section">Open GIF viewer</a>
+          <a className="text-link" href="projects.html#cats-section">
+            Open GIF viewer
+          </a>
         </>
       }
       status={cat.status}
@@ -203,28 +218,16 @@ function MarketplaceCard() {
   return (
     <ProjectCard
       id="svaha-marketplace"
+      size="feature"
       category="Service marketplace"
       title="Svaha Marketplace"
       badge="Coming soon"
       description="Explore a prototype for discovering local services in Indonesia, from home cleaning to salon appointments."
       visual={
         <div className="marketplace-preview" aria-hidden="true">
-          <strong>Svaha Marketplace</strong>
-          <span className="marketplace-preview-search">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <circle cx="10" cy="10" r="6" />
-              <path d="m15 15 5 5" />
-            </svg>
-            Cari layanan
-          </span>
-          <div className="marketplace-preview-categories">
+          <img src="/marketplace/ruang-tamu.jpg" alt="" />
+          <div>
+            <strong>Cari layanan</strong>
             <span>Bersih rumah</span>
             <span>Servis AC</span>
             <span>Salon</span>
@@ -240,79 +243,36 @@ function MarketplaceCard() {
   );
 }
 
-const projects = [
-  { card: () => <SimpleCard index={0} />, id: 'im-chat' },
-  { card: () => <SimpleCard index={1} /> },
-  { card: () => <SimpleCard index={2} /> },
-  { card: () => <SimpleCard index={3} /> },
-  { card: SudokuCard, id: 'sudoku' },
-  { card: CatCard, id: 'cat-gifs' },
-  { card: MarketplaceCard, id: 'svaha-marketplace' },
-];
-
-export function ProjectGallery() {
-  const [narrow, setNarrow] = useState(() => matchMedia('(max-width: 900px)').matches),
-    [page, setPage] = useState(0);
-  const count = narrow ? 1 : 2,
-    pages = Math.ceil(projects.length / count);
-  useEffect(() => {
-    const media = matchMedia('(max-width: 900px)');
-    const change = () => {
-      setNarrow(media.matches);
-      setPage(0);
-    };
-    media.addEventListener('change', change);
-    return () => media.removeEventListener('change', change);
-  }, []);
-  useEffect(() => {
-    const reveal = () => {
-      const index = projects.findIndex((project) => project.id === location.hash.slice(1));
-      if (index >= 0) setPage(Math.floor(index / count));
-    };
-    reveal();
-    window.addEventListener('hashchange', reveal);
-    return () => window.removeEventListener('hashchange', reveal);
-  }, [count]);
-  const start = Math.min(page, pages - 1) * count;
-  const visibleProjects = projects.slice(start, start + count);
-  const range =
-    visibleProjects.length === 1 ? start + 1 : `${start + 1}–${start + visibleProjects.length}`;
+export function SelectedWork() {
   return (
-    <section className="section" id="projects">
-      <h2>Personal Projects</h2>
-      <div
-        className="project-carousel"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Personal projects"
-      >
-        <button
-          className="carousel-arrow"
-          id="projects-prev"
-          aria-label="Previous projects"
-          disabled={page === 0}
-          onClick={() => setPage((p) => p - 1)}
-        >
-          ←
-        </button>
-        <div className="projects" id="project-cards">
-          {visibleProjects.map(({ card: Card }, offset) => (
-            <Card key={start + offset} />
-          ))}
-        </div>
-        <button
-          className="carousel-arrow"
-          id="projects-next"
-          aria-label="Next projects"
-          disabled={page >= pages - 1}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          →
-        </button>
+    <section className="wrap block" id="work" aria-labelledby="work-heading">
+      <div className="head">
+        <h2 id="work-heading">Selected work</h2>
+        <p>Two projects you can open and use.</p>
       </div>
-      <p className="carousel-status" role="status">
-        Projects {range} of {projects.length}
-      </p>
+      <div className="features">
+        <SimpleCard index={0} />
+        <MarketplaceCard />
+      </div>
+    </section>
+  );
+}
+export function MoreProjects() {
+  return (
+    <section className="wrap block" id="projects" aria-labelledby="projects-heading">
+      <div className="head">
+        <h2 id="projects-heading">More projects</h2>
+        <p>
+          Small problems with visible solutions. <a href="projects.html">See all demos</a>
+        </p>
+      </div>
+      <div className="card-grid">
+        <SimpleCard index={1} />
+        <SimpleCard index={2} />
+        <SimpleCard index={3} />
+        <SudokuCard />
+        <CatCard />
+      </div>
     </section>
   );
 }

@@ -60,14 +60,14 @@ export function Sudoku({ preview = false }: { preview?: boolean }) {
   return (
     <div id="sudoku-app">
       <div className="controls">
+        <button className="button primary" disabled={busy} onClick={() => void solve()}>
+          Solve puzzle
+        </button>
         <button className="button" onClick={() => reset(sampleCells())}>
           Load sample
         </button>
         <button className="button" onClick={() => reset(Array<string>(81).fill(''))}>
           Clear
-        </button>
-        <button className="button primary" disabled={busy} onClick={() => void solve()}>
-          Solve puzzle
         </button>
         <button className="button" onClick={() => reset(original.current)}>
           Reset clues

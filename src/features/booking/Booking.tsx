@@ -76,9 +76,11 @@ export function Booking() {
         <span>Demo appointment · 10:00</span>
         <strong>{slot}</strong>
       </div>
-      <ol>
+      <ol id="booking-results">
         {results.map((result, i) => (
-          <li key={i}>{result}</li>
+          <li key={i} className={result.endsWith('Confirmed') ? 'won' : 'lost'}>
+            {result}
+          </li>
         ))}
       </ol>
       <p className="note">

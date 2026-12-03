@@ -1,50 +1,54 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-export function Layout({ children, demos = false }: { children: ReactNode; demos?: boolean }) {
+import { demoLinks } from './demoLinks';
+import type { DemoId } from './demoLinks';
+import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons';
+import { useSectionTab } from './useSectionTab';
+const homeLinks = [
+  ['work', 'Work'],
+  ['experience', 'Experience'],
+  ['projects', 'Projects'],
+  ['skills', 'Skills'],
+  ['contact', 'Contact'],
+] as const;
+export function Layout({ children, demo }: { children: ReactNode; demo?: DemoId }) {
   const [theme, setTheme] = useState(
     () =>
       document.documentElement.dataset.theme ||
       (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   );
-  const header = useRef<HTMLElement>(null);
-  const [active, setActive] = useState('');
-  const links = demos
-    ? [
-        ['maze-section', 'Pathfinding'],
-        ['queens-section', 'N-Queens'],
-        ['booking-section', 'Booking'],
-        ['sudoku-section', 'Sudoku'],
-        ['cats-section', 'Cat GIFs'],
-        ['chat-section', 'IM Chat'],
-      ]
-    : [
-        ['summary', 'About'],
-        ['experience', 'Experience'],
-        ['skills', 'Tech Stack'],
-        ['certifications', 'Training'],
-        ['projects', 'Projects'],
-        ['contact', 'Contact'],
-      ];
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null),
+    nav = useRef<HTMLElement>(null),
+    menuButton = useRef<HTMLButtonElement>(null);
+  const section = useSectionTab(header);
+  const links = demo ? demoLinks : homeLinks;
+  const active = demo || section;
   useEffect(() => {
-    const update = () => {
-      const height = header.current?.offsetHeight || 77;
-      document.documentElement.style.setProperty('--header-height', height + 'px');
-      const sections = [...document.querySelectorAll<HTMLElement>('main section[id]')];
-      const visible = sections.filter((s) => s.getBoundingClientRect().top <= height + 60);
-      setActive(visible.at(-1)?.id || '');
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      menuButton.current?.focus();
     };
-    const observer = new ResizeObserver(update);
-    if (header.current) observer.observe(header.current);
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    const outside = (event: MouseEvent) => {
+      // The tapped icon is replaced mid-click, so use the path recorded when the click started.
+      if (header.current && !event.composedPath().includes(header.current)) setOpen(false);
+    };
+    document.addEventListener('keydown', escape);
+    document.addEventListener('click', outside);
     return () => {
-      observer.disconnect();
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      document.removeEventListener('keydown', escape);
+      document.removeEventListener('click', outside);
     };
-  }, []);
-  function toggle() {
+  }, [open]);
+  // On phones the demo tabs scroll sideways, so keep the chosen one in view.
+  useEffect(() => {
+    const link = nav.current?.querySelector<HTMLElement>('[aria-current]');
+    if (demo && nav.current && link)
+      nav.current.scrollLeft = link.offsetLeft - (nav.current.clientWidth - link.offsetWidth) / 2;
+  }, [demo]);
+  function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.dataset.theme = next;
@@ -59,34 +63,57 @@ export function Layout({ children, demos = false }: { children: ReactNode; demos
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header ref={header}>
-        <div className="wrap header">
-          <a className="brand" href={demos ? 'index.html' : '#main'}>
-            <span>OA</span> Oka Aryanata
+      <header ref={header} className={demo ? 'top demo-top' : open ? 'top open' : 'top'}>
+        <div className="wrap bar">
+          <a className="brand" href={demo ? 'index.html' : '#main'}>
+            <span className="mark">
+              <img src="/favicon.png?v=2" alt="" width="32" height="32" />
+            </span>
+            Oka Aryanata
           </a>
-          <nav aria-label={demos ? 'Project navigation' : 'Main navigation'}>
+          <nav ref={nav} id="site-nav" aria-label={demo ? 'Project navigation' : 'Main navigation'}>
             {links.map(([id, label]) => (
-              <a key={id} href={'#' + id} aria-current={active === id ? 'location' : undefined}>
+              <a
+                key={id}
+                href={'#' + id}
+                aria-current={active === id ? 'location' : undefined}
+                onClick={() => setOpen(false)}
+              >
                 {label}
               </a>
             ))}
           </nav>
-          <button
-            type="button"
-            id="theme"
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            onClick={toggle}
-          >
-            <span aria-hidden="true">◐</span> {theme === 'dark' ? 'Dark' : 'Light'}
-          </button>
+          <div className="tools">
+            <button
+              type="button"
+              className="round"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
+            {!demo && (
+              <button
+                ref={menuButton}
+                type="button"
+                className="round burger"
+                aria-label={open ? 'Close menu' : 'Open menu'}
+                aria-expanded={open}
+                aria-controls="site-nav"
+                onClick={() => setOpen((value) => !value)}
+              >
+                {open ? <CloseIcon /> : <MenuIcon />}
+              </button>
+            )}
+          </div>
         </div>
       </header>
       {children}
       <footer>
         <div className="wrap">
-          <span>{demos ? 'Oka Aryanata · Software Engineer' : 'Anak Agung Gede Oka Aryanata'}</span>
-          <a href={demos ? 'index.html#projects' : '#main'}>
-            {demos ? 'Back to portfolio' : 'Back to top'}
+          <span>{demo ? 'Oka Aryanata · Software Engineer' : 'Anak Agung Gede Oka Aryanata'}</span>
+          <a href={demo ? 'index.html#projects' : '#main'}>
+            {demo ? 'Back to portfolio' : 'Back to top'}
           </a>
         </div>
       </footer>
