@@ -1,6 +1,7 @@
 // Server size and status page screenshots for the agent office case study.
 // Screenshots and terminal output are trimmed before they go here: no hostnames, addresses,
-// user names, worktree paths, keys or tokens.
+// user names, worktree paths, keys or tokens. Job names and pull request numbers in the
+// terminal samples are stand-ins, not real work.
 export const vpsSize = '4 vCPU, 16 GB RAM, 200 GB disk';
 export interface Screenshot {
   src: string;
@@ -35,7 +36,8 @@ export interface TerminalOutput {
 export const terminals = {
   status: {
     command: 'svaha-status',
-    caption: 'svaha-status over SSH shows the server, the workers and the last finished jobs.',
+    caption:
+      'svaha-status over SSH shows the server, the workers and the last finished jobs. Job names are changed for this page.',
     output: `== Svaha dev VPS  2026-12-15 08:39 UTC
 load     1.42 2.28 3.15  (4 vCPU)
 memory   1.6 of 15.6 GB used (14342 MB available)
@@ -46,20 +48,21 @@ disk     58G used of 193G (31%)
 workers  0 of 2      active  0 of 5      queued  0      starts today  12 of 20
 
 == Last finished
-  done         test-qa-pr-116-listing-drafts-v2   report only (pull request 116)
-  done         docs-em-password-auth-contract     PR merged  [$2.79]
-  done         test-qa-pr-105-webhook-v2          report only (pull request 105)
-  cancelled    feat-be-e1-listing-drafts          no changes were made
+  done         test-qa-pr-41-search-filters-v2    report only (pull request 41)
+  done         docs-em-booking-api-contract       PR merged  [$2.79]
+  done         test-qa-pr-37-notifications-v2     report only (pull request 37)
+  cancelled    feat-be-e1-search-filters          no changes were made
 cost today (UTC, Claude runs): $2.79`,
   },
   dispatch: {
     command: 'svaha-dispatch list',
-    caption: 'svaha-dispatch list shows each job with its role and how it ended.',
+    caption:
+      'svaha-dispatch list shows each job with its role and how it ended. Job names are changed for this page.',
     output: `JOB                                     ROLE       STATUS     NOTE
-test-qa-pr-116-listing-drafts-v2        qa-risky   done       report only (pull request 116)
-test-qa-pr-116-listing-drafts           qa-risky   done       report only (pull request 116)
-docs-em-password-auth-contract          em         done       PR merged
-test-qa-pr-105-webhook-v2               qa-risky   done       report only (pull request 105)
-feat-be-e1-listing-drafts               be         cancelled  no changes were made`,
+test-qa-pr-41-search-filters-v2         qa-risky   done       report only (pull request 41)
+test-qa-pr-41-search-filters            qa-risky   done       report only (pull request 41)
+docs-em-booking-api-contract            em         done       PR merged
+test-qa-pr-37-notifications-v2          qa-risky   done       report only (pull request 37)
+feat-be-e1-search-filters               be         cancelled  no changes were made`,
   },
 } satisfies Record<string, TerminalOutput>;

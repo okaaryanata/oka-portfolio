@@ -87,6 +87,7 @@
 }
 
 .terminal pre:focus-visible {
+  outline-color: #8ff5dd;
   outline-offset: -3px;
 }
 

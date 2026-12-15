@@ -58,7 +58,7 @@ const roles = [
 const limits = [
   [
     'Separate worker user',
-    'Code jobs run as a Linux user with no GitHub key and no access to my logins. A bad change can’t push anything.',
+    'Code jobs run as a Linux user with no GitHub key and no access to my logins. The worker can’t push to GitHub itself. The dispatcher pushes only changes that passed the checks.',
   ],
   [
     'Internet allow list',

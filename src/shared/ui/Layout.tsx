@@ -42,6 +42,8 @@ export function Layout({
   const active = demo || section;
   useEffect(() => {
     if (!open) return;
+    // The links come before the menu button, so Tab from the button would skip them.
+    nav.current?.querySelector('a')?.focus();
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setOpen(false);

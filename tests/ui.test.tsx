@@ -267,6 +267,9 @@ test('the phone menu opens, closes on Escape with focus returned, and closes aft
   const button = screen.getByRole('button', { name: 'Open menu' });
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-expanded', 'true');
+  expect(
+    screen.getAllByRole('link', { name: 'Experience' })[0].closest('nav')?.querySelector('a'),
+  ).toHaveFocus();
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(button).toHaveAttribute('aria-expanded', 'false');
   expect(button).toHaveFocus();
@@ -467,7 +470,8 @@ test('the case study shows its screenshots, server size and terminal output as t
 const screenshotsShown = () => screen.getAllByRole('img');
 test('the case study names no network address or private network', () => {
   const { container } = render(<Office />);
-  const text = container.textContent || '';
+  const alts = [...container.querySelectorAll('[alt]')].map((node) => node.getAttribute('alt'));
+  const text = [container.textContent, ...alts].join('\n');
   expect(text).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
   expect(text).not.toMatch(
     /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/home\/|\.ts\.net/i,
