@@ -83,7 +83,6 @@ export function OfficeDiagram() {
         <text className="diagram-label" x={93} y={102}>
           private network only
         </text>
-        <Arrow d="M230 78 V152" />
         <text className="diagram-label" x={238} y={102}>
           sends jobs
         </text>
@@ -95,13 +94,15 @@ export function OfficeDiagram() {
         <text className="diagram-zone-title" x={24} y={142}>
           VPS · no public ports
         </text>
+        {/* Drawn after the server box so its fill doesn't hide the line. */}
+        <Arrow d="M230 78 V152" />
         <Box
           x={22}
           y={154}
           width={346}
           height={68}
           title="Dispatcher"
-          lines={['takes jobs · 2 at once · 20 new a day', 'cards come from Trello']}
+          lines={['takes jobs · 2 at once · 20 new a day', 'each job links a Trello card']}
         />
         <Arrow d="M195 222 V236" />
         <rect className="diagram-fence" x={22} y={238} width={346} height={130} rx={12} />
@@ -160,9 +161,9 @@ export function OfficeDiagram() {
             cards, sends jobs to the queue, and reviews and merges pull requests once checks pass.
           </li>
           <li>
-            The dispatcher takes jobs from Trello and runs at most 2 at once and 20 new ones a day.
-            Worker agents run as a user with no GitHub key and an internet allow list. Codex runs in
-            a sandbox with the network off.
+            The dispatcher runs queued jobs, at most 2 at once and 20 new ones a day. Each job links
+            a Trello card. Worker agents run as a user with no GitHub key and an internet allow
+            list. Codex runs in a sandbox with the network off.
           </li>
           <li>
             Checked changes go to GitHub as pull requests. Main only takes a pull request with the

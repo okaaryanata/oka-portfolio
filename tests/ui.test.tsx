@@ -491,6 +491,11 @@ test('the case study draws the setup with a text version and says what still goe
   const leadTop = Number(lead?.parentElement?.querySelector('rect')?.getAttribute('y'));
   const serverTop = Number(diagram.querySelector('.diagram-zone')?.getAttribute('y'));
   expect(leadTop + 68).toBeLessThan(serverTop);
+  // Every arrow is drawn after the server box, so the box's fill can't hide one.
+  const parts = [...diagram.querySelectorAll('.diagram-zone, .diagram-arrow')];
+  expect(parts.indexOf(diagram.querySelector('.diagram-zone')!)).toBeLessThan(
+    parts.findIndex((node) => node.getAttribute('d') === 'M230 78 V152'),
+  );
   const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
   expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(3);
   expect(screen.getByRole('table')).toHaveTextContent('Spec and design');
