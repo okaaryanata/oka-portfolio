@@ -65,7 +65,7 @@ jobs:
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$staging/known_hosts"
             -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=3
             "svaha-release@$DEPLOY_HOST")
-          fingerprint=$(git ls-tree -r "$GITHUB_SHA" -- Dockerfile .dockerignore deploy index.html projects.html src public scripts package.json package-lock.json vite.config.ts tsconfig.json | git hash-object --stdin)
+          fingerprint=$(git ls-tree -r "$GITHUB_SHA" -- Dockerfile .dockerignore deploy index.html projects.html office.html src public scripts package.json package-lock.json vite.config.ts tsconfig.json | git hash-object --stdin)
           case "$("${remote[@]}" "check $fingerprint")" in
             unchanged) echo "The portfolio release inputs are already deployed."; exit ;;
             changed) ;;

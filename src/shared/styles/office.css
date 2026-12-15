@@ -1,0 +1,483 @@
+/* Agent office case study page */
+
+.office-back {
+  padding-top: 1.25rem;
+}
+
+.office-hero {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.office-hero h1 {
+  font-size: clamp(2.3rem, 1.2rem + 3.5vw, 3.9rem);
+}
+
+.office-hero .kind {
+  margin-bottom: 0.9rem;
+}
+
+.office-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.25rem;
+  font-size: 0.95rem;
+}
+
+.office-facts dt {
+  color: var(--muted);
+}
+
+.office-facts dd {
+  font-weight: 600;
+}
+
+.shot figcaption,
+.terminal figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--deep);
+}
+
+.terminal {
+  min-width: 0;
+}
+
+.terminal-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid light-dark(transparent, #2b3f66);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: #1a2b4d;
+}
+
+.terminal-bar i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
+}
+
+.terminal pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 1rem 1.15rem 1.2rem;
+  border: 1px solid light-dark(transparent, #2b3f66);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--deep);
+  color: #d5e0f5;
+  font:
+    0.75rem/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.terminal pre:focus-visible {
+  outline-color: #8ff5dd;
+  outline-offset: -3px;
+}
+
+.terminal-prompt {
+  color: #8ff5dd;
+  font-weight: 700;
+}
+
+.office-lead-in {
+  margin: 0 0 1.25rem;
+}
+
+.office-summary > .wrap {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem 2.5rem;
+}
+
+.office-summary .kind {
+  margin-bottom: 0.5rem;
+}
+
+.office-summary p:not(.kind) {
+  color: #b7c6e4;
+}
+
+.office-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.office-steps li {
+  padding: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.office-steps b {
+  display: block;
+  font: 650 1.05rem var(--display);
+}
+
+.office-steps span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.office-subhead {
+  margin: 3rem 0 0.9rem;
+  font-size: 1.5rem;
+}
+
+.office-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.office-table table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.office-table th,
+.office-table td {
+  padding: 0.75rem 1.1rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.office-table thead th {
+  background: var(--wash);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.office-table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.office-table tbody th {
+  font-weight: 600;
+}
+
+.office-table td:last-child {
+  color: var(--muted);
+}
+
+.office-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.office-cards article {
+  padding: 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.office-cards h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.15rem;
+}
+
+.office-cards p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.office-note {
+  max-width: 72ch;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.office-wash {
+  border-block: 1px solid var(--line);
+  background: var(--wash);
+}
+
+/* One screenshot per row, so the status page text is readable. */
+.office-shots {
+  display: grid;
+  gap: 2rem;
+  max-width: 1100px;
+}
+
+.shot > a {
+  display: block;
+  border-radius: 18px;
+}
+
+.office-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  align-items: start;
+}
+
+/* Grid items default to their content width; the drawing has to shrink with the page. */
+.office-diagram > * {
+  min-width: 0;
+}
+
+.office-diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
+
+.diagram-box rect {
+  fill: var(--paper);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.diagram-box.accent rect {
+  fill: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.diagram-box.safe rect {
+  fill: color-mix(in srgb, var(--read) 10%, var(--paper));
+  stroke: color-mix(in srgb, var(--read) 55%, var(--line));
+}
+
+.diagram-title,
+.diagram-text {
+  text-anchor: middle;
+}
+
+.diagram-title {
+  fill: var(--ink);
+  font: 650 14px var(--text);
+}
+
+.diagram-text,
+.diagram-label {
+  fill: var(--muted);
+  font: 12px var(--text);
+}
+
+.diagram-side {
+  text-anchor: middle;
+}
+
+.diagram-end {
+  text-anchor: end;
+}
+
+.diagram-zone {
+  fill: var(--wash);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.diagram-zone-title {
+  fill: var(--ink);
+  font: 700 14px var(--display);
+}
+
+.diagram-fence {
+  fill: none;
+  stroke: color-mix(in srgb, var(--read) 65%, var(--line));
+  stroke-dasharray: 6 5;
+  stroke-width: 1.5;
+}
+
+.diagram-arrow {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.diagram-head {
+  fill: var(--muted);
+}
+
+.office-diagram ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+.office-wrong {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 72ch;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.office-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 3rem;
+}
+
+.office-intro {
+  margin-top: 1.1rem;
+  color: var(--muted);
+}
+
+.office-server {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid light-dark(transparent, #2b3f66);
+  border-radius: 18px;
+  background: light-dark(var(--deep), #142241);
+  color: #b7c6e4;
+  font-size: 0.95rem;
+}
+
+.office-server .kind {
+  margin-bottom: 0.4rem;
+  color: #8ff5dd;
+}
+
+.office-setup ol {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.office-setup li {
+  display: flex;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+}
+
+.office-setup li > b {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+  background: var(--wash);
+  font-size: 0.95rem;
+}
+
+.office-setup h3 {
+  font-size: 1.1rem;
+}
+
+.office-setup li p {
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.office-results-title {
+  margin: clamp(3rem, 6vw, 4.5rem) 0 1.25rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2rem);
+}
+
+.office-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.office-results div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.office-results dd {
+  font: 700 clamp(1.8rem, 1.4rem + 1vw, 2.35rem) / 1.1 var(--display);
+  letter-spacing: -0.03em;
+}
+
+.office-results dt {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.office-end {
+  margin-top: 2.5rem;
+}
+
+@media (width <= 1020px) {
+  .office-hero,
+  .office-summary > .wrap,
+  .office-setup,
+  .office-diagram {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 760px) {
+  /* Each role becomes a small card, so the description stays on screen. */
+  .office-table table {
+    min-width: 0;
+  }
+
+  .office-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .office-table tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.75rem;
+    padding: 0.85rem 1.1rem;
+  }
+
+  .office-table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .office-table tbody th,
+  .office-table tbody td {
+    padding: 0;
+  }
+
+  .office-table tbody td:first-of-type {
+    color: var(--muted);
+  }
+
+  .office-table tbody td:last-child {
+    grid-column: 1 / -1;
+  }
+}

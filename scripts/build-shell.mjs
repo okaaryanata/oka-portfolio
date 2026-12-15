@@ -6,12 +6,16 @@ async function files(directory = '', result = []) {
     const name = directory + item.name;
     if (name === 'marketplace' || name === '404.html') continue;
     if (item.isDirectory()) await files(name + '/', result);
-    else if (/\.(html|mjs|js|css|wasm|png|gif|woff2)$/.test(name) && name !== 'sw.js')
+    else if (
+      (/\.(html|mjs|js|css|wasm|png|gif|woff2)$/.test(name) || /^office\/.+\.jpg$/.test(name)) &&
+      name !== 'sw.js'
+    )
       result.push(name);
   }
   return result;
 }
 // The marketplace preview is not cached, but the home page shows one of its photos.
+// The case study's screenshots under office/ are cached above.
 const assets = [...(await files()), 'marketplace/ruang-tamu.jpg'].sort(),
   hash = createHash('sha256');
 for (const name of assets) hash.update(name).update(await readFile(new URL(name, root)));

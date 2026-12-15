@@ -242,15 +242,54 @@ function MarketplaceCard() {
     />
   );
 }
-
+function AgentOfficeCard() {
+  return (
+    <ProjectCard
+      id="agent-office"
+      size="wide"
+      category="AI tooling"
+      title="AI agent office on a VPS"
+      badge="Case study"
+      description="Claude Code and Codex agents take Trello cards from a queue, work in separate checkouts, and open pull requests of 400 changed lines or less. The write-up covers the server, the limits and the cost per merged pull request."
+      visual={
+        <div className="office-preview" aria-hidden="true">
+          <p>
+            <span>Trello card</span>→<span>Queue</span>→<span>Dispatcher</span>
+          </p>
+          <div>
+            <span className="frontend">
+              <b>Frontend</b>Claude · testing
+            </span>
+            <span className="backend">
+              <b>Backend</b>Codex · coding
+            </span>
+            <span className="free">
+              <b>Next card</b>waiting
+            </span>
+          </div>
+          <p>
+            →<span className="passed">Pull request · checks passed</span>→
+            <span>Review and merge</span>
+          </p>
+        </div>
+      }
+      actions={
+        <a className="button primary" href="office.html">
+          Read the case study
+        </a>
+      }
+    />
+  );
+}
 export function SelectedWork() {
   return (
     <section className="wrap block" id="work" aria-labelledby="work-heading">
       <div className="head">
         <h2 id="work-heading">Selected work</h2>
-        <p>Two projects you can open and use.</p>
+        <p>Two projects you can open and use, and the server setup I use to build them.</p>
       </div>
       <div className="features">
+        <AgentOfficeCard />
         <SimpleCard index={0} />
         <MarketplaceCard />
       </div>

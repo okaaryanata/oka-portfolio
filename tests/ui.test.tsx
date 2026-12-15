@@ -1,4 +1,6 @@
 import { test, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { Sudoku } from '../src/features/sudoku/Sudoku';
 import { Queens } from '../src/features/queens/Queens';
@@ -7,6 +9,7 @@ import { Booking } from '../src/features/booking/Booking';
 import { DeliveryTrace } from '../src/features/portfolio/DeliveryTrace';
 import { Home } from '../src/pages/Home';
 import { Projects } from '../src/pages/Projects';
+import { Office } from '../src/pages/Office';
 import { Contact } from '../src/features/portfolio/Contact';
 import { Layout } from '../src/shared/ui/Layout';
 import { CatViewer } from '../src/features/cats/CatViewer';
@@ -170,10 +173,11 @@ test('booking confirms the first arrival and reset cancels pending claims', asyn
     vi.useRealTimers();
   }
 });
-test('the home page shows all seven projects at once, each demo link opening its own demo', () => {
+test('the home page shows the agent office case study and all seven projects at once, each demo link opening its own demo', () => {
   const { container } = render(<Home />);
   const titles = [...container.querySelectorAll('.card h3')].map((title) => title.textContent);
   expect(titles).toEqual([
+    'AI agent office on a VPS',
     'IM Chat Demo',
     'Svaha Marketplace',
     'Maze & Pathfinding',
@@ -196,6 +200,10 @@ test('the home page shows all seven projects at once, each demo link opening its
     'marketplace/index.html',
   );
   expect(screen.getByText('Coming soon')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Read the case study' })).toHaveAttribute(
+    'href',
+    'office.html',
+  );
   expect(
     screen.queryByRole('button', { name: /(Next|Previous) projects/ }),
   ).not.toBeInTheDocument();
@@ -215,6 +223,7 @@ test('the home page keeps every section anchor that other links point to', () =>
     'sudoku',
     'cat-gifs',
     'svaha-marketplace',
+    'agent-office',
   ])
     expect(container.querySelector('#' + id), id).not.toBeNull();
 });
@@ -260,6 +269,9 @@ test('the phone menu opens, closes on Escape with focus returned, and closes aft
   const button = screen.getByRole('button', { name: 'Open menu' });
   fireEvent.click(button);
   expect(button).toHaveAttribute('aria-expanded', 'true');
+  expect(
+    screen.getAllByRole('link', { name: 'Experience' })[0].closest('nav')?.querySelector('a'),
+  ).toHaveFocus();
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(button).toHaveAttribute('aria-expanded', 'false');
   expect(button).toHaveFocus();
@@ -431,4 +443,100 @@ test('cat stop cancels an in-flight request and restores controls', async () => 
   await screen.findByText('Animation stopped.');
   expect(signal?.aborted).toBe(true);
   expect(screen.getByText('Load cat GIF')).not.toBeDisabled();
+});
+
+test('the agent office case study links back to the portfolio and to each of its sections', () => {
+  const { container } = render(<Office />);
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'A small server that runs my AI coding agents' }),
+  ).toBeInTheDocument();
+  for (const link of screen.getAllByRole('link', { name: 'Back to portfolio' }))
+    expect(link).toHaveAttribute('href', 'index.html#work');
+  expect(screen.getByRole('link', { name: 'Oka Aryanata' })).toHaveAttribute('href', 'index.html');
+  const nav = screen.getByRole('navigation', { name: 'Case study sections' });
+  for (const link of nav.querySelectorAll('a'))
+    expect(container.querySelector(link.getAttribute('href')!), link.textContent).not.toBeNull();
+  expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
+  expect(screen.getByRole('table')).toHaveTextContent('Codex');
+});
+test('the case study shows its screenshots, server size and terminal output as text', () => {
+  render(<Office />);
+  const images = screenshotsShown();
+  expect(images).toHaveLength(2);
+  for (const image of images) expect(image.getAttribute('alt')?.length).toBeGreaterThan(40);
+  expect(screen.getByText(/4 vCPU, 16 GB RAM, 200 GB disk/)).toBeInTheDocument();
+  expect(screen.getByLabelText('Output of svaha-status')).toHaveTextContent('== Workers');
+  expect(screen.getByLabelText('Output of svaha-dispatch list')).toHaveTextContent('ROLE');
+  expect(screen.queryByText(/Screenshot to add|\[VPS SIZE/)).not.toBeInTheDocument();
+  for (const image of images)
+    expect(image.closest('a')).toHaveAttribute('href', image.getAttribute('src'));
+  expect(screen.getAllByRole('link', { name: 'Open full size' })).toHaveLength(2);
+});
+test('the case study draws the setup with a text version and says what still goes wrong', () => {
+  render(<Office />);
+  const diagram = screen.getByRole('img', { name: /How the agent office fits together/ });
+  for (const part of [
+    'My Mac',
+    'Dispatcher',
+    'Codex sandbox',
+    'GitHub · protected main',
+    'Google Drive',
+  ])
+    expect(diagram).toHaveTextContent(part);
+  expect(screen.getByText(/The server has no public ports/)).toBeInTheDocument();
+  // The lead session runs in the Claude app, so it sits above the server box, not inside it.
+  const lead = [...diagram.querySelectorAll('.diagram-title')].find(
+    (node) => node.textContent === 'Claude lead session',
+  );
+  const leadTop = Number(lead?.parentElement?.querySelector('rect')?.getAttribute('y'));
+  const serverTop = Number(diagram.querySelector('.diagram-zone')?.getAttribute('y'));
+  expect(leadTop + 68).toBeLessThan(serverTop);
+  // Every arrow is drawn after the server box, so the box's fill can't hide one.
+  const parts = [...diagram.querySelectorAll('.diagram-zone, .diagram-arrow')];
+  expect(parts.indexOf(diagram.querySelector('.diagram-zone')!)).toBeLessThan(
+    parts.findIndex((node) => node.getAttribute('d') === 'M230 78 V152'),
+  );
+  const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
+  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(3);
+  expect(screen.getByRole('table')).toHaveTextContent('Spec and design');
+  expect(document.body.textContent).not.toMatch(/I review and (squash-)?merge|I merge/);
+});
+const screenshotsShown = () => [...document.querySelectorAll('.shot img')];
+test('the case study names no network address or private network', () => {
+  const { container } = render(<Office />);
+  const alts = [...container.querySelectorAll('[alt]')].map((node) => node.getAttribute('alt'));
+  const diagram = container.querySelector('.office-diagram svg')?.textContent ?? '';
+  expect(diagram.length).toBeGreaterThan(100);
+  const text = [container.textContent, diagram, ...alts].join('\n');
+  expect(text).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
+  expect(text).not.toMatch(
+    /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/home\/|\.ts\.net/i,
+  );
+});
+test('the case study header tab follows the section being read', () => {
+  const reached: string[] = [];
+  placeSections(reached);
+  render(<Office />);
+  expect(currentLinks()).toEqual([]);
+  for (const [section, tab] of [
+    ['how', 'How it works'],
+    ['limits', 'Limits'],
+    ['status-page', 'Status page'],
+    ['setup', 'VPS setup'],
+    ['still-wrong', 'VPS setup'],
+    ['results', 'VPS setup'],
+  ]) {
+    reached.push(section);
+    fireEvent.scroll(window);
+    expect(currentLinks(), section).toEqual([tab]);
+  }
+});
+test('the setup drawing can shrink to a phone screen', () => {
+  // jsdom has no layout, so this checks the rules that let the drawing shrink below its own size.
+  const css = readFileSync(resolve(import.meta.dirname, '../src/shared/styles/office.css'), 'utf8');
+  const columns = [...css.matchAll(/\.office-diagram \{[^}]*grid-template-columns: ([^;]+);/g)];
+  expect(columns.length).toBeGreaterThan(1);
+  for (const [, value] of columns) expect(value).toMatch(/^minmax\(0, /);
+  expect(css).toMatch(/\.office-diagram > \* \{\s*min-width: 0;/);
+  expect(css).toMatch(/\.office-diagram svg \{[^}]*width: 100%;[^}]*height: auto;/);
 });
