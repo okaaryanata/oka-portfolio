@@ -140,20 +140,6 @@
   font-size: 0.9rem;
 }
 
-.office-steps .current {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-  background: color-mix(in srgb, var(--accent) 7%, var(--paper));
-}
-
-.office-steps .done {
-  border-color: color-mix(in srgb, var(--read) 60%, var(--line));
-  background: color-mix(in srgb, var(--read) 9%, var(--paper));
-}
-
-.office-steps .done span {
-  color: var(--read);
-}
-
 .office-subhead {
   margin: 3rem 0 0.9rem;
   font-size: 1.5rem;
@@ -233,11 +219,106 @@
   background: var(--wash);
 }
 
+/* One screenshot per row, so the status page text is readable. */
 .office-shots {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 2rem;
+  max-width: 1100px;
+}
+
+.shot > a {
+  display: block;
+  border-radius: 18px;
+}
+
+.office-diagram {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  gap: 2rem 3rem;
   align-items: start;
+}
+
+.office-diagram svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
+
+.diagram-box rect {
+  fill: var(--paper);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.diagram-box.accent rect {
+  fill: color-mix(in srgb, var(--accent) 10%, var(--paper));
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.diagram-box.safe rect {
+  fill: color-mix(in srgb, var(--read) 10%, var(--paper));
+  stroke: color-mix(in srgb, var(--read) 55%, var(--line));
+}
+
+.diagram-title,
+.diagram-text {
+  text-anchor: middle;
+}
+
+.diagram-title {
+  fill: var(--ink);
+  font: 650 14px var(--text);
+}
+
+.diagram-text,
+.diagram-label {
+  fill: var(--muted);
+  font: 12px var(--text);
+}
+
+.diagram-zone {
+  fill: var(--wash);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.diagram-zone-title {
+  fill: var(--ink);
+  font: 700 14px var(--display);
+}
+
+.diagram-fence {
+  fill: none;
+  stroke: color-mix(in srgb, var(--read) 65%, var(--line));
+  stroke-dasharray: 6 5;
+  stroke-width: 1.5;
+}
+
+.diagram-arrow {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.diagram-head {
+  fill: var(--muted);
+}
+
+.office-diagram ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+.office-wrong {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 72ch;
+  margin: 0;
+  padding-left: 1.1rem;
 }
 
 .office-setup {
@@ -343,13 +424,47 @@
 @media (width <= 1020px) {
   .office-hero,
   .office-summary > .wrap,
-  .office-setup {
+  .office-setup,
+  .office-diagram {
     grid-template-columns: 1fr;
   }
 }
 
 @media (width <= 760px) {
-  .office-shots {
-    grid-template-columns: 1fr;
+  /* Each role becomes a small card, so the description stays on screen. */
+  .office-table table {
+    min-width: 0;
+  }
+
+  .office-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .office-table tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.75rem;
+    padding: 0.85rem 1.1rem;
+  }
+
+  .office-table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .office-table tbody th,
+  .office-table tbody td {
+    padding: 0;
+  }
+
+  .office-table tbody td:first-of-type {
+    color: var(--muted);
+  }
+
+  .office-table tbody td:last-child {
+    grid-column: 1 / -1;
   }
 }

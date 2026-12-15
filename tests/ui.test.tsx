@@ -466,12 +466,34 @@ test('the case study shows its screenshots, server size and terminal output as t
   expect(screen.getByLabelText('Output of svaha-status')).toHaveTextContent('== Workers');
   expect(screen.getByLabelText('Output of svaha-dispatch list')).toHaveTextContent('ROLE');
   expect(screen.queryByText(/Screenshot to add|\[VPS SIZE/)).not.toBeInTheDocument();
+  for (const image of images)
+    expect(image.closest('a')).toHaveAttribute('href', image.getAttribute('src'));
+  expect(screen.getAllByRole('link', { name: 'Open full size' })).toHaveLength(2);
 });
-const screenshotsShown = () => screen.getAllByRole('img');
+test('the case study draws the setup with a text version and says what still goes wrong', () => {
+  render(<Office />);
+  const diagram = screen.getByRole('img', { name: /How the agent office fits together/ });
+  for (const part of [
+    'My Mac',
+    'Dispatcher',
+    'Codex sandbox',
+    'GitHub · protected main',
+    'Google Drive',
+  ])
+    expect(diagram).toHaveTextContent(part);
+  expect(screen.getByText(/The server has no public ports/)).toBeInTheDocument();
+  const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
+  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(3);
+  expect(screen.getByRole('table')).toHaveTextContent('Spec and design');
+  expect(document.body.textContent).not.toMatch(/I review and (squash-)?merge|I merge/);
+});
+const screenshotsShown = () => [...document.querySelectorAll('.shot img')];
 test('the case study names no network address or private network', () => {
   const { container } = render(<Office />);
   const alts = [...container.querySelectorAll('[alt]')].map((node) => node.getAttribute('alt'));
-  const text = [container.textContent, ...alts].join('\n');
+  const diagram = container.querySelector('.office-diagram svg')?.textContent ?? '';
+  expect(diagram.length).toBeGreaterThan(100);
+  const text = [container.textContent, diagram, ...alts].join('\n');
   expect(text).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
   expect(text).not.toMatch(
     /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/home\/|\.ts\.net/i,
@@ -487,6 +509,7 @@ test('the case study header tab follows the section being read', () => {
     ['limits', 'Limits'],
     ['status-page', 'Status page'],
     ['setup', 'VPS setup'],
+    ['still-wrong', 'VPS setup'],
     ['results', 'VPS setup'],
   ]) {
     reached.push(section);

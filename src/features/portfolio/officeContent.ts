@@ -15,7 +15,7 @@ export const screenshots = {
     src: '/office/today-desktop.jpg',
     alt: 'The Today view of the status page: one pull request merged, one wasted run, $2.79 spent, and a list of every job that ended today with its result, time and cost.',
     caption:
-      'Today view: what merged, what was wasted, cost today and cost per merged pull request.',
+      'Today view: what merged, what was wasted, cost today and cost per merged pull request. A job can start from a card or a written note, so some rows say “No card”. “Dry run” is the default for jobs I start by hand. A schedule starts real jobs every 5 minutes.',
     width: 1600,
     height: 1000,
   },
@@ -37,7 +37,7 @@ export const terminals = {
   status: {
     command: 'svaha-status',
     caption:
-      'svaha-status over SSH shows the server, the workers and the last finished jobs. Job names are changed for this page.',
+      'svaha-status over SSH shows the server, the workers and the last finished jobs. “Dry run” is the default for jobs I start by hand. Job names are changed for this page.',
     output: `== Svaha dev VPS  2026-12-15 08:39 UTC
 load     1.42 2.28 3.15  (4 vCPU)
 memory   1.6 of 15.6 GB used (14342 MB available)

@@ -21,6 +21,7 @@ const subpage: Subpage = {
     ['limits', 'limits'],
     ['status-page', 'status-page'],
     ['setup', 'setup'],
+    ['still-wrong', 'setup'],
     ['results', 'setup'],
   ],
 };

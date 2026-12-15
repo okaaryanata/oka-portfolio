@@ -250,7 +250,7 @@ function AgentOfficeCard() {
       category="AI tooling"
       title="AI agent office on a VPS"
       badge="Case study"
-      description="Claude Code and Codex agents take Trello cards from a queue, work in separate checkouts, and open small pull requests for me to review. The write-up includes the VPS setup."
+      description="Claude Code and Codex agents take Trello cards from a queue, work in separate checkouts, and open pull requests of 400 changed lines or less. The write-up covers the server, the limits and the cost per merged pull request."
       visual={
         <div className="office-preview" aria-hidden="true">
           <p>
@@ -264,11 +264,12 @@ function AgentOfficeCard() {
               <b>Backend</b>Codex · coding
             </span>
             <span className="free">
-              <b>Free slot</b>idle
+              <b>Next card</b>waiting
             </span>
           </div>
           <p>
-            →<span className="passed">Pull request · checks passed</span>→<span>I merge</span>
+            →<span className="passed">Pull request · checks passed</span>→
+            <span>Review and merge</span>
           </p>
         </div>
       }

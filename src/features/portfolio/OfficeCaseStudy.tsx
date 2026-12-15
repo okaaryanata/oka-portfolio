@@ -1,11 +1,19 @@
 import { MailIcon } from '../../shared/ui/icons';
 import { screenshots, terminals, vpsSize } from './officeContent';
 import type { Screenshot, TerminalOutput } from './officeContent';
+import { OfficeDiagram } from './OfficeDiagram';
 function Shot({ shot }: { shot: Screenshot }) {
   return (
     <figure className="shot">
-      <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" />
-      <figcaption>{shot.caption}</figcaption>
+      <a href={shot.src}>
+        <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" />
+      </a>
+      <figcaption>
+        {shot.caption}{' '}
+        <a className="text-link" href={shot.src}>
+          Open full size
+        </a>
+      </figcaption>
     </figure>
   );
 }
@@ -29,17 +37,22 @@ function Terminal({ terminal }: { terminal: TerminalOutput }) {
   );
 }
 const steps = [
-  ['Card', 'I write the card and pick the role and model.'],
+  ['Card', 'A card or a short note says what to build, for which role and model.'],
   ['Queue', 'Only cards I queue get in. A daily limit caps new jobs.'],
   ['Start', 'When a slot is free, the job starts in its own worktree.'],
   ['Code', 'The agent codes and tests as a Linux user with no GitHub access.'],
   ['Check', 'The same checks as CI run. If they fail, nothing is pushed.'],
   ['Pull request', 'GitHub CI runs. A second agent reviews risky changes.'],
-  ['Merge', 'I review and squash-merge. Agents can’t merge or deploy.'],
+  ['Merge', 'Squash merge after CI and review. Worker agents can’t merge or deploy.'],
 ] as const;
 const roles = [
   [
     'Lead',
+    'Claude',
+    'Turns my plans into cards, briefs the other agents, reviews and merges when checks pass',
+  ],
+  [
+    'Spec and design',
     'Claude',
     'Writes the spec and the technical design, then splits the work into small cards',
   ],
@@ -70,7 +83,7 @@ const limits = [
   ],
   [
     '400-line limit',
-    'The dispatcher rejects a change over 400 lines before it’s pushed, so big cards have to be split.',
+    'The dispatcher rejects a change over 400 lines before it’s pushed, so big cards have to be split. When a change can’t be split, Codex runs outside the queue and the same checks apply.',
   ],
   [
     'No public ports',
@@ -104,7 +117,7 @@ const setup = [
   ],
   [
     'Monitoring',
-    'Every 10 minutes a script checks for stuck jobs, disk, memory and stopped runners, and alerts my phone.',
+    'Every 10 minutes a script checks for stuck jobs, disk, memory, swap, load and Docker, and alerts my phone. A stopped CI runner shows on the status page.',
   ],
   [
     'Backups',
@@ -112,13 +125,18 @@ const setup = [
   ],
   [
     'Benchmark',
-    'Before and after each change to the setup, I run a benchmark with fake agents. It uses no tokens.',
+    'Before and after each round of changes, I run a benchmark with fake agents. It uses no tokens.',
   ],
+] as const;
+const stillWrong = [
+  'About 1 in 7 jobs from a card ends without a usable result.',
+  '39% of pull requests needed a second push to pass CI last week.',
+  'Codex doesn’t report its cost yet, so the cost figures cover Claude only.',
 ] as const;
 const results = [
   ['71 to 198', 'Jobs per hour with 1 agent and with 3'],
   ['136 s to 28 s', 'Median wait in the queue with 1 agent and with 3'],
-  ['1.8 GB', 'Peak memory with 3 agents'],
+  ['About 2 GB', 'Peak memory with 3 agents'],
   ['278 KB to 18 KB', 'API spec in an agent’s prompt after I sent only the parts its card needs'],
 ] as const;
 export function OfficeHero() {
@@ -137,8 +155,9 @@ export function OfficeHero() {
           <h1 id="office-title">A small server that runs my AI coding agents</h1>
           <p className="lead">
             I’m building a startup on my own. I set up a VPS where Claude Code and Codex pick up
-            Trello cards, write the code in separate checkouts, and open pull requests. I review and
-            merge each one myself.
+            Trello cards, write the code in separate checkouts, and open pull requests. A Claude
+            session I work with turns my plans into cards and checks each pull request. I set the
+            rules and make the product calls.
           </p>
           <dl className="office-facts">
             <div>
@@ -147,7 +166,7 @@ export function OfficeHero() {
             </div>
             <div>
               <dt>Tools</dt>
-              <dd>Bash, Claude Code, Codex, GitHub Actions, Docker</dd>
+              <dd>Bash, Python, Claude Code, Codex, GitHub Actions, Docker</dd>
             </div>
             <div>
               <dt>Server</dt>
@@ -176,8 +195,9 @@ export function OfficeHero() {
           <div>
             <p className="kind">Result</p>
             <p>
-              The agents work while I do something else. What comes back is a pull request that
-              already passed the same checks as CI. I still do every merge, release and deploy.
+              The agents work while I’m away from the laptop. In the last 7 days, 33 pull requests
+              went through CI and 20 passed on the first push. Nothing reaches main without a pull
+              request, green CI and a review. I deploy to production by hand.
             </p>
           </div>
         </div>
@@ -197,10 +217,7 @@ export function OfficeFlow() {
       </div>
       <ol className="office-steps">
         {steps.map(([title, text], index) => (
-          <li
-            key={title}
-            className={index === 3 ? 'current' : index === steps.length - 1 ? 'done' : undefined}
-          >
+          <li key={title}>
             <b>
               {index + 1}. {title}
             </b>
@@ -253,7 +270,7 @@ export function OfficeLimits() {
       <p className="office-note">
         The agents also have a list of blocked commands. It stops common mistakes, but an agent can
         get around it, for example by editing a Makefile and running it. The separate user, branch
-        protection, CI and my review are what actually stop a bad change.
+        protection, CI and the review before merge are what actually stop a bad change.
       </p>
     </section>
   );
@@ -296,7 +313,10 @@ export function OfficeSetup() {
           </p>
           <div className="office-server">
             <p className="kind">Server</p>
-            <p>{vpsSize}. Ubuntu 24.04, two self-hosted CI runners, 2 to 3 agents at once.</p>
+            <p>
+              {vpsSize}. Ubuntu 24.04, two self-hosted CI runners, 2 agents at once. The benchmark
+              shows a third fits.
+            </p>
           </div>
         </div>
         <ol>
@@ -311,6 +331,16 @@ export function OfficeSetup() {
           ))}
         </ol>
       </div>
+      <h3 className="office-subhead">How it fits together</h3>
+      <OfficeDiagram />
+      <h2 className="office-results-title" id="still-wrong">
+        What still goes wrong
+      </h2>
+      <ul className="office-wrong">
+        {stillWrong.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
       <h2 className="office-results-title" id="results">
         Benchmark results
       </h2>
