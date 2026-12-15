@@ -484,6 +484,13 @@ test('the case study draws the setup with a text version and says what still goe
   ])
     expect(diagram).toHaveTextContent(part);
   expect(screen.getByText(/The server has no public ports/)).toBeInTheDocument();
+  // The lead session runs in the Claude app, so it sits above the server box, not inside it.
+  const lead = [...diagram.querySelectorAll('.diagram-title')].find(
+    (node) => node.textContent === 'Claude lead session',
+  );
+  const leadTop = Number(lead?.parentElement?.querySelector('rect')?.getAttribute('y'));
+  const serverTop = Number(diagram.querySelector('.diagram-zone')?.getAttribute('y'));
+  expect(leadTop + 68).toBeLessThan(serverTop);
   const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
   expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(3);
   expect(screen.getByRole('table')).toHaveTextContent('Spec and design');

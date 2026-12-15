@@ -38,7 +38,7 @@ function Terminal({ terminal }: { terminal: TerminalOutput }) {
 }
 const steps = [
   ['Card', 'A card or a short note says what to build, for which role and model.'],
-  ['Queue', 'Only cards I queue get in. A daily limit caps new jobs.'],
+  ['Queue', 'Only queued jobs run. A daily limit caps new ones.'],
   ['Start', 'When a slot is free, the job starts in its own worktree.'],
   ['Code', 'The agent codes and tests as a Linux user with no GitHub access.'],
   ['Check', 'The same checks as CI run. If they fail, nothing is pushed.'],
@@ -130,14 +130,17 @@ const setup = [
 ] as const;
 const stillWrong = [
   'About 1 in 7 jobs from a card ends without a usable result.',
-  '39% of pull requests needed a second push to pass CI last week.',
+  '39% of pull requests failed CI on the first push last week.',
   'Codex doesn’t report its cost yet, so the cost figures cover Claude only.',
 ] as const;
 const results = [
   ['71 to 198', 'Jobs per hour with 1 agent and with 3'],
-  ['136 s to 28 s', 'Median wait in the queue with 1 agent and with 3'],
-  ['About 2 GB', 'Peak memory with 3 agents'],
-  ['278 KB to 18 KB', 'API spec in an agent’s prompt after I sent only the parts its card needs'],
+  ['136\u00a0s to 28\u00a0s', 'Median wait in the queue with 1 agent and with 3'],
+  ['About 2\u00a0GB', 'Peak memory with 3 agents'],
+  [
+    '278\u00a0KB to 18\u00a0KB',
+    'API spec in an agent’s prompt after I sent only the parts its card needs',
+  ],
 ] as const;
 export function OfficeHero() {
   return (
@@ -188,8 +191,9 @@ export function OfficeHero() {
           <div>
             <p className="kind">What I built</p>
             <p>
-              A job queue on the VPS. I add a card, and a dispatcher starts an agent for it when a
-              slot is free. Each agent gets one card, one role and its own git worktree.
+              A job queue on the VPS. A card goes into the queue, and a dispatcher starts an agent
+              for it when a slot is free. Each agent gets one card, one role and its own git
+              worktree.
             </p>
           </div>
           <div>

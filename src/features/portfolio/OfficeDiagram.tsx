@@ -39,15 +39,15 @@ export function OfficeDiagram() {
   return (
     <figure className="office-diagram">
       <svg
-        viewBox="0 0 420 668"
+        viewBox="0 0 420 638"
         role="img"
         aria-labelledby="office-diagram-title office-diagram-desc"
       >
         <title id="office-diagram-title">How the agent office fits together</title>
         <desc id="office-diagram-desc">
-          My Mac reaches the VPS over a private network. On the VPS, a Claude lead session turns
-          plans into cards, the dispatcher runs worker agents under a restricted user, and checked
-          changes go to GitHub as pull requests.
+          My Mac reaches the VPS over a private network. A Claude lead session, which runs outside
+          the server, turns plans into cards and merges checked pull requests. On the VPS, the
+          dispatcher runs worker agents under a restricted user.
         </desc>
         <defs>
           <marker
@@ -62,83 +62,105 @@ export function OfficeDiagram() {
             <path className="diagram-head" d="M0 0 10 5 0 10z" />
           </marker>
         </defs>
-        <Box x={10} y={10} width={190} title="My Mac" lines={['where I plan the work']} />
-        <Box x={220} y={10} width={190} title="Trello" lines={['cards to build']} />
-        <Arrow d="M105 62 V112" />
-        <Arrow d="M315 62 V112" />
-        <text className="diagram-label" x={113} y={92}>
+        <Box
+          x={10}
+          y={10}
+          width={150}
+          height={68}
+          title="My Mac"
+          lines={['where I plan', 'and check the work']}
+        />
+        <Box
+          x={170}
+          y={10}
+          width={240}
+          height={68}
+          title="Claude lead session"
+          lines={['in the Claude app, not on the server', 'plans cards, reviews, merges']}
+          tone="accent"
+        />
+        <Arrow d="M85 78 V118" />
+        <text className="diagram-label" x={93} y={102}>
           private network only
         </text>
-        <rect className="diagram-zone" x={10} y={116} width={400} height={440} rx={16} />
-        <text className="diagram-zone-title" x={24} y={138}>
+        <Arrow d="M230 78 V152" />
+        <text className="diagram-label" x={238} y={102}>
+          sends jobs
+        </text>
+        <Arrow d="M397 78 V558" />
+        <text className="diagram-label diagram-side" x={410} y={300} transform="rotate(90 410 300)">
+          reviews and merges
+        </text>
+        <rect className="diagram-zone" x={10} y={120} width={370} height={404} rx={16} />
+        <text className="diagram-zone-title" x={24} y={142}>
           VPS · no public ports
         </text>
         <Box
           x={22}
-          y={150}
-          width={376}
-          title="Claude lead session"
-          lines={['turns plans into cards, reviews and merges']}
-          tone="accent"
-        />
-        <Arrow d="M210 202 V216" />
-        <Box
-          x={22}
-          y={218}
-          width={376}
+          y={154}
+          width={346}
+          height={68}
           title="Dispatcher"
-          lines={['takes cards · 2 jobs at once · 20 new a day']}
+          lines={['takes jobs · 2 at once · 20 new a day', 'cards come from Trello']}
         />
-        <Arrow d="M210 270 V284" />
-        <rect className="diagram-fence" x={22} y={286} width={376} height={132} rx={12} />
-        <text className="diagram-label" x={34} y={305}>
+        <Arrow d="M195 222 V236" />
+        <rect className="diagram-fence" x={22} y={238} width={346} height={130} rx={12} />
+        <text className="diagram-label" x={34} y={257}>
           Worker user: no GitHub key, allow-listed internet
         </text>
         <Box
           x={34}
-          y={316}
-          width={170}
+          y={268}
+          width={155}
           height={88}
           title="Worker agents"
           lines={['Claude Code, Codex', 'one checkout each']}
           tone="safe"
         />
         <Box
-          x={216}
-          y={316}
-          width={170}
+          x={201}
+          y={268}
+          width={155}
           height={88}
           title="Codex sandbox"
-          lines={['network off', 'for backend jobs']}
+          lines={['network off', 'for Codex jobs']}
           tone="safe"
         />
-        <Box x={22} y={430} width={182} title="2 CI runners" lines={['self-hosted']} />
-        <Box x={216} y={430} width={182} title="Status page" lines={['read-only, on my phone']} />
-        <Box x={22} y={492} width={182} title="Monitoring" lines={['every 10 min, phone alert']} />
-        <Box x={216} y={492} width={182} title="Backup" lines={['encrypted, daily']} />
-        <Arrow d="M113 556 V590" />
-        <Arrow d="M307 544 V590" />
-        <text className="diagram-label" x={121} y={578}>
+        <Box x={22} y={380} width={167} title="2 CI runners" lines={['self-hosted']} />
+        <Box x={201} y={380} width={167} title="Status page" lines={['read-only, on my phone']} />
+        <Box x={22} y={444} width={167} height={68} title="Backup" lines={['encrypted, daily']} />
+        <Box
+          x={201}
+          y={444}
+          width={167}
+          height={68}
+          title="Monitoring"
+          lines={['every 10 minutes', 'alerts my phone']}
+        />
+        <Arrow d="M105 512 V558" />
+        <Arrow d="M290 524 V558" />
+        <text className="diagram-label diagram-end" x={282} y={546}>
           pull requests, CI
         </text>
+        <Box x={10} y={562} width={150} height={68} title="Google Drive" lines={['backups']} />
         <Box
-          x={10}
-          y={594}
-          width={250}
+          x={170}
+          y={562}
+          width={240}
           height={68}
           title="GitHub · protected main"
           lines={['pull request, required check,', 'squash merge only']}
         />
-        <Box x={270} y={594} width={140} height={68} title="Google Drive" lines={['backups']} />
       </svg>
       <figcaption>
         <ul>
           <li>My Mac reaches the server over a private network. The server has no public ports.</li>
           <li>
-            A Claude lead session turns my plans into cards. The dispatcher runs at most 2 jobs at
-            once and 20 new ones a day.
+            A Claude lead session runs in the Claude app, not on the server. It turns my plans into
+            cards, sends jobs to the queue, and reviews and merges pull requests once checks pass.
           </li>
           <li>
+            The dispatcher takes jobs from Trello and runs at most 2 at once and 20 new ones a day.
             Worker agents run as a user with no GitHub key and an internet allow list. Codex runs in
             a sandbox with the network off.
           </li>
@@ -148,7 +170,7 @@ export function OfficeDiagram() {
           </li>
           <li>
             Two CI runners, a status page, a 10-minute health check with phone alerts and a daily
-            encrypted backup to Google Drive run on the same server.
+            encrypted backup to Google Drive run on the server.
           </li>
         </ul>
       </figcaption>

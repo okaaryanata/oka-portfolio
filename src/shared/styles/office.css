@@ -282,6 +282,14 @@
   font: 12px var(--text);
 }
 
+.diagram-side {
+  text-anchor: middle;
+}
+
+.diagram-end {
+  text-anchor: end;
+}
+
 .diagram-zone {
   fill: var(--wash);
   stroke: var(--line);
