@@ -30,6 +30,7 @@ export default defineConfig({
       input: {
         home: resolve(import.meta.dirname, 'index.html'),
         projects: resolve(import.meta.dirname, 'projects.html'),
+        office: resolve(import.meta.dirname, 'office.html'),
       },
     },
   },

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="/favicon.png?v=2" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="How I run Claude Code and Codex agents on a small VPS: a Trello queue, separate checkouts, and pull requests I review myself."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <title>AI agent office on a VPS · Oka Aryanata</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('oka-theme');
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/office.tsx"></script>
+  </body>
+</html>
