@@ -18,7 +18,7 @@ export function ProjectCard({
   actions: ReactNode;
   status?: string;
   badge?: string;
-  size: 'feature' | 'third' | 'half';
+  size: 'wide' | 'feature' | 'third' | 'half';
 }) {
   return (
     <article className={'card ' + size} id={id}>

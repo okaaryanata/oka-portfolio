@@ -1,6 +1,6 @@
 # Frontend architecture
 
-React + strict TypeScript + Vite, with two HTML entry points. `/index.html`, `/projects.html`, section anchors, the runtime `/config.js` API setting, and the existing local-first chat contract remain supported. Node 24 is used for development, tests, CI, and image builds.
+React + strict TypeScript + Vite, with three HTML entry points. `/index.html`, `/projects.html`, `/office.html` (the agent office case study), section anchors, the runtime `/config.js` API setting, and the existing local-first chat contract remain supported. Node 24 is used for development, tests, CI, and image builds.
 
 `src/app` mounts each page and controls app-shell caching. `src/pages` composes the page. `src/features` owns portfolio, algorithms, demos, and chat. `src/shared` contains the API adapter, shared UI, and theme/layout styles. Components render state; event handlers request changes; effects own and clean up external resources. Domain algorithms, database projection, and sync do not depend on React.
 

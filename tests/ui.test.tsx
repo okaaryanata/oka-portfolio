@@ -7,6 +7,7 @@ import { Booking } from '../src/features/booking/Booking';
 import { DeliveryTrace } from '../src/features/portfolio/DeliveryTrace';
 import { Home } from '../src/pages/Home';
 import { Projects } from '../src/pages/Projects';
+import { Office } from '../src/pages/Office';
 import { Contact } from '../src/features/portfolio/Contact';
 import { Layout } from '../src/shared/ui/Layout';
 import { CatViewer } from '../src/features/cats/CatViewer';
@@ -170,10 +171,11 @@ test('booking confirms the first arrival and reset cancels pending claims', asyn
     vi.useRealTimers();
   }
 });
-test('the home page shows all seven projects at once, each demo link opening its own demo', () => {
+test('the home page shows the agent office case study and all seven projects at once, each demo link opening its own demo', () => {
   const { container } = render(<Home />);
   const titles = [...container.querySelectorAll('.card h3')].map((title) => title.textContent);
   expect(titles).toEqual([
+    'AI agent office on a VPS',
     'IM Chat Demo',
     'Svaha Marketplace',
     'Maze & Pathfinding',
@@ -196,6 +198,10 @@ test('the home page shows all seven projects at once, each demo link opening its
     'marketplace/index.html',
   );
   expect(screen.getByText('Coming soon')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Read the case study' })).toHaveAttribute(
+    'href',
+    'office.html',
+  );
   expect(
     screen.queryByRole('button', { name: /(Next|Previous) projects/ }),
   ).not.toBeInTheDocument();
@@ -215,6 +221,7 @@ test('the home page keeps every section anchor that other links point to', () =>
     'sudoku',
     'cat-gifs',
     'svaha-marketplace',
+    'agent-office',
   ])
     expect(container.querySelector('#' + id), id).not.toBeNull();
 });
@@ -431,4 +438,48 @@ test('cat stop cancels an in-flight request and restores controls', async () => 
   await screen.findByText('Animation stopped.');
   expect(signal?.aborted).toBe(true);
   expect(screen.getByText('Load cat GIF')).not.toBeDisabled();
+});
+
+test('the agent office case study links back to the portfolio and to each of its sections', () => {
+  const { container } = render(<Office />);
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'A small server that runs my AI coding agents' }),
+  ).toBeInTheDocument();
+  for (const link of screen.getAllByRole('link', { name: 'Back to portfolio' }))
+    expect(link).toHaveAttribute('href', 'index.html#work');
+  expect(screen.getByRole('link', { name: 'Oka Aryanata' })).toHaveAttribute('href', 'index.html');
+  const nav = screen.getByRole('navigation', { name: 'Case study sections' });
+  for (const link of nav.querySelectorAll('a'))
+    expect(container.querySelector(link.getAttribute('href')!), link.textContent).not.toBeNull();
+  expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
+  expect(screen.getByRole('table')).toHaveTextContent('Codex');
+});
+test('the case study marks missing screenshots and the server size as placeholders', () => {
+  render(<Office />);
+  expect(screen.getAllByText(/^Screenshot to add:/)).toHaveLength(4);
+  expect(screen.queryByRole('img')).not.toBeInTheDocument();
+  expect(screen.getByText(/\[VPS SIZE/)).toBeInTheDocument();
+});
+test('the case study names no network address or private network', () => {
+  const { container } = render(<Office />);
+  const text = container.textContent || '';
+  expect(text).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
+  expect(text).not.toMatch(/tailscale|tailnet|ssh-|BEGIN [A-Z ]*KEY/i);
+});
+test('the case study header tab follows the section being read', () => {
+  const reached: string[] = [];
+  placeSections(reached);
+  render(<Office />);
+  expect(currentLinks()).toEqual([]);
+  for (const [section, tab] of [
+    ['how', 'How it works'],
+    ['limits', 'Limits'],
+    ['status-page', 'Status page'],
+    ['setup', 'VPS setup'],
+    ['results', 'VPS setup'],
+  ]) {
+    reached.push(section);
+    fireEvent.scroll(window);
+    expect(currentLinks(), section).toEqual([tab]);
+  }
 });
