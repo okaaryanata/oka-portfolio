@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { RefObject } from 'react';
+export type SectionTabs = readonly (readonly [section: string, tab: string])[];
 // Which header tab covers each home section, in page order.
-const sections = [
+export const homeSections: SectionTabs = [
   ['work', 'work'],
   ['deployment-case-study', 'work'],
   ['experience', 'experience'],
@@ -9,8 +10,11 @@ const sections = [
   ['skills', 'skills'],
   ['certifications', 'skills'],
   ['contact', 'contact'],
-] as const;
-export function useSectionTab(header: RefObject<HTMLElement | null>) {
+];
+export function useSectionTab(
+  header: RefObject<HTMLElement | null>,
+  sections: SectionTabs = homeSections,
+) {
   const [active, setActive] = useState('');
   useEffect(() => {
     const update = () => {
@@ -25,7 +29,8 @@ export function useSectionTab(header: RefObject<HTMLElement | null>) {
       const atEnd =
         window.scrollY > 0 &&
         window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      if (atEnd && document.getElementById('contact')) next = 'contact';
+      const [lastSection, lastTab] = sections[sections.length - 1] || [];
+      if (atEnd && lastSection && document.getElementById(lastSection)) next = lastTab;
       setActive(next);
     };
     const observer = new ResizeObserver(update);
@@ -38,6 +43,6 @@ export function useSectionTab(header: RefObject<HTMLElement | null>) {
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', update);
     };
-  }, [header]);
+  }, [header, sections]);
   return active;
 }

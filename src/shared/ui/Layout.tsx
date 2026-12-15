@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { demoLinks } from './demoLinks';
 import type { DemoId } from './demoLinks';
 import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons';
-import { useSectionTab } from './useSectionTab';
+import { homeSections, useSectionTab } from './useSectionTab';
+import type { SectionTabs } from './useSectionTab';
 const homeLinks = [
   ['work', 'Work'],
   ['experience', 'Experience'],
@@ -11,7 +12,21 @@ const homeLinks = [
   ['skills', 'Skills'],
   ['contact', 'Contact'],
 ] as const;
-export function Layout({ children, demo }: { children: ReactNode; demo?: DemoId }) {
+// A page other than home or the demos: its own section tabs and a way back to the portfolio.
+export interface Subpage {
+  links: readonly (readonly [id: string, label: string])[];
+  sections: SectionTabs;
+  label: string;
+}
+export function Layout({
+  children,
+  demo,
+  subpage,
+}: {
+  children: ReactNode;
+  demo?: DemoId;
+  subpage?: Subpage;
+}) {
   const [theme, setTheme] = useState(
     () =>
       document.documentElement.dataset.theme ||
@@ -21,8 +36,9 @@ export function Layout({ children, demo }: { children: ReactNode; demo?: DemoId 
   const header = useRef<HTMLElement>(null),
     nav = useRef<HTMLElement>(null),
     menuButton = useRef<HTMLButtonElement>(null);
-  const section = useSectionTab(header);
-  const links = demo ? demoLinks : homeLinks;
+  const section = useSectionTab(header, subpage?.sections || homeSections);
+  const links = demo ? demoLinks : subpage ? subpage.links : homeLinks;
+  const away = Boolean(demo || subpage);
   const active = demo || section;
   useEffect(() => {
     if (!open) return;
@@ -65,13 +81,17 @@ export function Layout({ children, demo }: { children: ReactNode; demo?: DemoId 
       </a>
       <header ref={header} className={demo ? 'top demo-top' : open ? 'top open' : 'top'}>
         <div className="wrap bar">
-          <a className="brand" href={demo ? 'index.html' : '#main'}>
+          <a className="brand" href={away ? 'index.html' : '#main'}>
             <span className="mark">
               <img src="/favicon.png?v=2" alt="" width="32" height="32" />
             </span>
             Oka Aryanata
           </a>
-          <nav ref={nav} id="site-nav" aria-label={demo ? 'Project navigation' : 'Main navigation'}>
+          <nav
+            ref={nav}
+            id="site-nav"
+            aria-label={demo ? 'Project navigation' : subpage ? subpage.label : 'Main navigation'}
+          >
             {links.map(([id, label]) => (
               <a
                 key={id}
@@ -112,8 +132,8 @@ export function Layout({ children, demo }: { children: ReactNode; demo?: DemoId 
       <footer>
         <div className="wrap">
           <span>{demo ? 'Oka Aryanata · Software Engineer' : 'Anak Agung Gede Oka Aryanata'}</span>
-          <a href={demo ? 'index.html#projects' : '#main'}>
-            {demo ? 'Back to portfolio' : 'Back to top'}
+          <a href={demo ? 'index.html#projects' : subpage ? 'index.html#work' : '#main'}>
+            {away ? 'Back to portfolio' : 'Back to top'}
           </a>
         </div>
       </footer>
