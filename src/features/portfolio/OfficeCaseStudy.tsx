@@ -1,15 +1,30 @@
 import { MailIcon } from '../../shared/ui/icons';
-import { screenshots, vpsSize } from './officeContent';
-import type { Screenshot } from './officeContent';
+import { screenshots, terminals, vpsSize } from './officeContent';
+import type { Screenshot, TerminalOutput } from './officeContent';
 function Shot({ shot }: { shot: Screenshot }) {
   return (
-    <figure className={'shot ' + shot.shape}>
-      {shot.src ? (
-        <img src={shot.src} alt={shot.alt || shot.label} loading="lazy" />
-      ) : (
-        <div className="shot-placeholder">Screenshot to add: {shot.label}</div>
-      )}
+    <figure className="shot">
+      <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" />
       <figcaption>{shot.caption}</figcaption>
+    </figure>
+  );
+}
+function Terminal({ terminal }: { terminal: TerminalOutput }) {
+  return (
+    <figure className="terminal">
+      <div className="terminal-bar" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      {/* Wide output scrolls sideways on phones, so the block takes keyboard focus. */}
+      <pre tabIndex={0} aria-label={'Output of ' + terminal.command}>
+        <code>
+          <span className="terminal-prompt">$ {terminal.command}</span>
+          {'\n' + terminal.output}
+        </code>
+      </pre>
+      <figcaption>{terminal.caption}</figcaption>
     </figure>
   );
 }
@@ -140,7 +155,7 @@ export function OfficeHero() {
             </div>
           </dl>
         </div>
-        <Shot shot={screenshots.now} />
+        <Terminal terminal={terminals.status} />
       </section>
       <section className="band case office-summary" aria-label="Summary">
         <div className="wrap">
@@ -256,9 +271,14 @@ export function OfficeStatusPage() {
         </div>
         <div className="office-shots">
           <Shot shot={screenshots.today} />
-          <Shot shot={screenshots.phone} />
           <Shot shot={screenshots.server} />
         </div>
+        <h3 className="office-subhead">From the terminal</h3>
+        <p className="office-note office-lead-in">
+          When I’m already in an SSH session, <code>svaha-status</code> (at the top of this page)
+          and <code>svaha-dispatch list</code> give me the same picture without opening the page.
+        </p>
+        <Terminal terminal={terminals.dispatch} />
       </div>
     </section>
   );

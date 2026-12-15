@@ -5,6 +5,7 @@
 }
 
 .office-hero {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   padding-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 
@@ -31,52 +32,71 @@
   font-weight: 600;
 }
 
-.shot figcaption {
+.shot figcaption,
+.terminal figcaption {
   margin-top: 0.6rem;
   color: var(--muted);
   font-size: 0.9rem;
 }
 
-.shot img,
-.shot-placeholder {
+.shot img {
   display: block;
   width: 100%;
+  height: auto;
   border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--paper);
-  object-fit: contain;
+  border-radius: 18px;
+  background: var(--deep);
 }
 
-.shot-placeholder {
-  display: grid;
-  place-items: center;
-  padding: 1.5rem;
-  border-style: dashed;
-  background: var(--wash);
-  color: var(--muted);
-  font-weight: 600;
-  text-align: center;
+.terminal {
+  min-width: 0;
 }
 
-.shot.wide img,
-.shot.wide .shot-placeholder {
-  aspect-ratio: 16 / 10;
+.terminal-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid light-dark(transparent, #2b3f66);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: #1a2b4d;
 }
 
-.shot.banner img,
-.shot.banner .shot-placeholder {
-  aspect-ratio: 16 / 8;
+.terminal-bar i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 22%);
 }
 
-.shot.phone img,
-.shot.phone .shot-placeholder {
-  aspect-ratio: 9 / 16;
-  max-height: 560px;
+.terminal pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 1rem 1.15rem 1.2rem;
+  border: 1px solid light-dark(transparent, #2b3f66);
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--deep);
+  color: #d5e0f5;
+  font:
+    0.75rem/1.6 ui-monospace,
+    'SF Mono',
+    Menlo,
+    Consolas,
+    monospace;
 }
 
-.shot.standard img,
-.shot.standard .shot-placeholder {
-  aspect-ratio: 4 / 3;
+.terminal pre:focus-visible {
+  outline-offset: -3px;
+}
+
+.terminal-prompt {
+  color: #8ff5dd;
+  font-weight: 700;
+}
+
+.office-lead-in {
+  margin: 0 0 1.25rem;
 }
 
 .office-summary > .wrap {
@@ -219,10 +239,6 @@
   align-items: start;
 }
 
-.office-shots .banner {
-  grid-column: 1 / -1;
-}
-
 .office-setup {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -324,19 +340,15 @@
 }
 
 @media (width <= 1020px) {
+  .office-hero,
   .office-summary > .wrap,
   .office-setup {
     grid-template-columns: 1fr;
   }
 }
 
-@media (width <= 640px) {
+@media (width <= 760px) {
   .office-shots {
     grid-template-columns: 1fr;
-  }
-
-  .shot.phone {
-    justify-self: center;
-    width: min(320px, 100%);
   }
 }

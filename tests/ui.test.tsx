@@ -454,17 +454,24 @@ test('the agent office case study links back to the portfolio and to each of its
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
   expect(screen.getByRole('table')).toHaveTextContent('Codex');
 });
-test('the case study marks missing screenshots and the server size as placeholders', () => {
+test('the case study shows its screenshots, server size and terminal output as text', () => {
   render(<Office />);
-  expect(screen.getAllByText(/^Screenshot to add:/)).toHaveLength(4);
-  expect(screen.queryByRole('img')).not.toBeInTheDocument();
-  expect(screen.getByText(/\[VPS SIZE/)).toBeInTheDocument();
+  const images = screenshotsShown();
+  expect(images).toHaveLength(2);
+  for (const image of images) expect(image.getAttribute('alt')?.length).toBeGreaterThan(40);
+  expect(screen.getByText(/4 vCPU, 16 GB RAM, 200 GB disk/)).toBeInTheDocument();
+  expect(screen.getByLabelText('Output of svaha-status')).toHaveTextContent('== Workers');
+  expect(screen.getByLabelText('Output of svaha-dispatch list')).toHaveTextContent('ROLE');
+  expect(screen.queryByText(/Screenshot to add|\[VPS SIZE/)).not.toBeInTheDocument();
 });
+const screenshotsShown = () => screen.getAllByRole('img');
 test('the case study names no network address or private network', () => {
   const { container } = render(<Office />);
   const text = container.textContent || '';
   expect(text).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
-  expect(text).not.toMatch(/tailscale|tailnet|ssh-|BEGIN [A-Z ]*KEY/i);
+  expect(text).not.toMatch(
+    /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/home\/|\.ts\.net/i,
+  );
 });
 test('the case study header tab follows the section being read', () => {
   const reached: string[] = [];
