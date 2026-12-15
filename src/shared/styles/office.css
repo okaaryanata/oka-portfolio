@@ -238,6 +238,11 @@
   align-items: start;
 }
 
+/* Grid items default to their content width; the drawing has to shrink with the page. */
+.office-diagram > * {
+  min-width: 0;
+}
+
 .office-diagram svg {
   display: block;
   width: 100%;
@@ -426,7 +431,7 @@
   .office-summary > .wrap,
   .office-setup,
   .office-diagram {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -1,4 +1,6 @@
 import { test, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { Sudoku } from '../src/features/sudoku/Sudoku';
 import { Queens } from '../src/features/queens/Queens';
@@ -516,4 +518,13 @@ test('the case study header tab follows the section being read', () => {
     fireEvent.scroll(window);
     expect(currentLinks(), section).toEqual([tab]);
   }
+});
+test('the setup drawing can shrink to a phone screen', () => {
+  // jsdom has no layout, so this checks the rules that let the drawing shrink below its own size.
+  const css = readFileSync(resolve(import.meta.dirname, '../src/shared/styles/office.css'), 'utf8');
+  const columns = [...css.matchAll(/\.office-diagram \{[^}]*grid-template-columns: ([^;]+);/g)];
+  expect(columns.length).toBeGreaterThan(1);
+  for (const [, value] of columns) expect(value).toMatch(/^minmax\(0, /);
+  expect(css).toMatch(/\.office-diagram > \* \{\s*min-width: 0;/);
+  expect(css).toMatch(/\.office-diagram svg \{[^}]*width: 100%;[^}]*height: auto;/);
 });
