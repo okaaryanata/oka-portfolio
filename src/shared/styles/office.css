@@ -226,6 +226,12 @@
   max-width: 1100px;
 }
 
+/* A portrait phone screenshot stays narrow instead of filling the page. */
+.shot-phone {
+  max-width: 400px;
+  margin-top: 2rem;
+}
+
 .shot > a {
   display: block;
   border-radius: 18px;

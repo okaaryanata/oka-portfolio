@@ -8,15 +8,17 @@ export interface Screenshot {
   caption: string;
   width: number;
   height: number;
+  /** Extra class on the figure, for example to keep a portrait phone screenshot narrow. */
+  className?: string;
 }
 export const screenshots = {
   today: {
     src: '/office/today-desktop.jpg',
-    alt: 'The Today view of the status page: one pull request merged, one wasted run, $2.79 spent, and a list of every job that ended today with its result, time and cost.',
+    alt: 'The Today view of the status page: three pull requests merged, four wasted runs, $2.04 spent and $1.02 per merged pull request (one of the three reported no cost, so only two count), the cost of each merged pull request, cost by hour, and a list of every job that ended today with its result, time and cost.',
     caption:
-      'Today view: what merged, what was wasted and the cost per merged pull request. “No card” means the job started from a written note. “Dry run” is the default for jobs I start by hand, and a schedule starts real jobs every 5 minutes.',
-    width: 1600,
-    height: 1000,
+      'Today view: what merged, what was wasted and the cost per merged pull request. One of the three merged pull requests reported no cost, so the $1.02 figure counts only two. “No card” means the job started from a written note. “Dry run” is the default for jobs I start by hand, and a schedule starts real jobs every 5 minutes.',
+    width: 2586,
+    height: 1600,
   },
   server: {
     src: '/office/ci-desktop.jpg',
@@ -25,6 +27,15 @@ export const screenshots = {
       'CI and server view: first push pass rate, the two runners, nightly checks and server health.',
     width: 1600,
     height: 1000,
+  },
+  alerts: {
+    src: '/office/alerts-phone.jpg',
+    alt: 'Five ntfy notifications on my phone: a nightly sweep summary with 2 removed and 3 warnings, a job done notice saying a pull request was merged, and three job done notices for QA jobs that reported on pull requests 126 and 127.',
+    caption:
+      'Phone alerts from ntfy when a job ends, a pull request merges or the nightly sweep runs.',
+    width: 900,
+    height: 1139,
+    className: 'shot-phone',
   },
 } satisfies Record<string, Screenshot>;
 export interface TerminalOutput {

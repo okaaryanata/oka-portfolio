@@ -462,7 +462,7 @@ test('the agent office case study links back to the portfolio and to each of its
 test('the case study shows its screenshots, server size and terminal output as text', () => {
   render(<Office />);
   const images = screenshotsShown();
-  expect(images).toHaveLength(2);
+  expect(images).toHaveLength(3);
   for (const image of images) expect(image.getAttribute('alt')?.length).toBeGreaterThan(40);
   expect(screen.getByText(/4 vCPU, 16 GB RAM, 200 GB disk/)).toBeInTheDocument();
   expect(screen.getByLabelText('Output of svaha-status')).toHaveTextContent('== Workers');
@@ -470,7 +470,12 @@ test('the case study shows its screenshots, server size and terminal output as t
   expect(screen.queryByText(/Screenshot to add|\[VPS SIZE/)).not.toBeInTheDocument();
   for (const image of images)
     expect(image.closest('a')).toHaveAttribute('href', image.getAttribute('src'));
-  expect(screen.getAllByRole('link', { name: 'Open full size' })).toHaveLength(2);
+  expect(screen.getAllByRole('link', { name: 'Open full size' })).toHaveLength(3);
+  expect(
+    images
+      .find((image) => image.getAttribute('src') === '/office/alerts-phone.jpg')
+      ?.closest('figure'),
+  ).toHaveClass('shot-phone');
 });
 test('the case study draws the setup with a text version and says what still goes wrong', () => {
   render(<Office />);
