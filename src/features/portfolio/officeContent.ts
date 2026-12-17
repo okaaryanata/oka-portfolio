@@ -14,9 +14,9 @@ export interface Screenshot {
 export const screenshots = {
   today: {
     src: '/office/today-desktop.jpg',
-    alt: 'The Today view of the status page: three pull requests merged, four wasted runs, $2.04 spent or $1.02 per merged pull request, the cost of each merged pull request, cost by hour, and a list of every job that ended today with its result, time and cost.',
+    alt: 'The Today view of the status page: three pull requests merged, four wasted runs, $2.04 spent and $1.02 per merged pull request (one of the three reported no cost, so only two count), the cost of each merged pull request, cost by hour, and a list of every job that ended today with its result, time and cost.',
     caption:
-      'Today view: what merged, what was wasted and the cost per merged pull request. “No card” means the job started from a written note. “Dry run” is the default for jobs I start by hand, and a schedule starts real jobs every 5 minutes.',
+      'Today view: what merged, what was wasted and the cost per merged pull request. One of the three merged pull requests reported no cost, so the $1.02 figure counts only two. “No card” means the job started from a written note. “Dry run” is the default for jobs I start by hand, and a schedule starts real jobs every 5 minutes.',
     width: 2586,
     height: 1600,
   },
