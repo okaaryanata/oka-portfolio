@@ -12,11 +12,11 @@ export interface Screenshot {
 export const screenshots = {
   today: {
     src: '/office/today-desktop.jpg',
-    alt: 'The Today view of the status page: one pull request merged, one wasted run, $2.79 spent, and a list of every job that ended today with its result, time and cost.',
+    alt: 'The Today view of the status page: three pull requests merged, four wasted runs, $2.04 spent or $1.02 per merged pull request, the cost of each merged pull request, cost by hour, and a list of every job that ended today with its result, time and cost.',
     caption:
       'Today view: what merged, what was wasted and the cost per merged pull request. “No card” means the job started from a written note. “Dry run” is the default for jobs I start by hand, and a schedule starts real jobs every 5 minutes.',
-    width: 1600,
-    height: 1000,
+    width: 2586,
+    height: 1600,
   },
   server: {
     src: '/office/ci-desktop.jpg',
