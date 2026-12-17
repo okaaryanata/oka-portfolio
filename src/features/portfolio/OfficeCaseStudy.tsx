@@ -4,7 +4,7 @@ import type { Screenshot, TerminalOutput } from './officeContent';
 import { OfficeDiagram } from './OfficeDiagram';
 function Shot({ shot }: { shot: Screenshot }) {
   return (
-    <figure className="shot">
+    <figure className={shot.className ? 'shot ' + shot.className : 'shot'}>
       <a href={shot.src}>
         <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" />
       </a>
@@ -294,6 +294,7 @@ export function OfficeStatusPage() {
           <Shot shot={screenshots.today} />
           <Shot shot={screenshots.server} />
         </div>
+        <Shot shot={screenshots.alerts} />
         <h3 className="office-subhead">From the terminal</h3>
         <p className="office-note office-lead-in">
           When I’m already in an SSH session, <code>svaha-status</code> (at the top of this page)

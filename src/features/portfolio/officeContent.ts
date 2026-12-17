@@ -8,6 +8,8 @@ export interface Screenshot {
   caption: string;
   width: number;
   height: number;
+  /** Extra class on the figure, for example to keep a portrait phone screenshot narrow. */
+  className?: string;
 }
 export const screenshots = {
   today: {
@@ -25,6 +27,15 @@ export const screenshots = {
       'CI and server view: first push pass rate, the two runners, nightly checks and server health.',
     width: 1600,
     height: 1000,
+  },
+  alerts: {
+    src: '/office/alerts-phone.jpg',
+    alt: 'Five ntfy notifications on my phone: a nightly sweep summary with 2 removed and 3 warnings, a job done notice saying a pull request was merged, and three job done notices for QA jobs that reported on pull requests 126 and 127.',
+    caption:
+      'Phone alerts from ntfy when a job ends, a pull request merges or the nightly sweep runs.',
+    width: 900,
+    height: 1139,
+    className: 'shot-phone',
   },
 } satisfies Record<string, Screenshot>;
 export interface TerminalOutput {
