@@ -217,26 +217,27 @@ function CatCard() {
 function MarketplaceCard() {
   return (
     <ProjectCard
-      id="svaha-marketplace"
+      id="kaarya"
       size="feature"
       category="Service marketplace"
-      title="Svaha Marketplace"
+      title="Kaarya"
       badge="Coming soon"
-      description="Explore a prototype for discovering local services in Indonesia, from home cleaning to salon appointments."
+      description="A marketplace for booking trusted local services in Bali, from spa and beauty treatments to classes and experiences."
       visual={
         <div className="marketplace-preview" aria-hidden="true">
-          <img src="/marketplace/ruang-tamu.jpg" alt="" />
+          <img src="/kaarya-preview.jpg" alt="" />
           <div>
-            <strong>Cari layanan</strong>
-            <span>Bersih rumah</span>
-            <span>Servis AC</span>
-            <span>Salon</span>
+            <strong>Find a service in Bali</strong>
+            <span>Spa</span>
+            <span>Beauty</span>
+            <span>Classes</span>
+            <span>Experiences</span>
           </div>
         </div>
       }
       actions={
-        <a className="button" href="marketplace/index.html">
-          Open marketplace preview
+        <a className="button" href="https://kaarya.id" target="_blank" rel="noopener noreferrer">
+          Open Kaarya
         </a>
       }
     />
