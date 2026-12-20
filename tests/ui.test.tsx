@@ -179,7 +179,7 @@ test('the home page shows the agent office case study and all seven projects at 
   expect(titles).toEqual([
     'AI agent office on a VPS',
     'IM Chat Demo',
-    'Svaha Marketplace',
+    'Kaarya',
     'Maze & Pathfinding',
     'N-Queens Visualizer',
     'Booking Conflict Simulator',
@@ -195,9 +195,9 @@ test('the home page shows the agent office case study and all seven projects at 
     ['Open GIF viewer', 'cats-section'],
   ])
     expect(screen.getByRole('link', { name })).toHaveAttribute('href', 'projects.html#' + target);
-  expect(screen.getByRole('link', { name: 'Open marketplace preview' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Open Kaarya' })).toHaveAttribute(
     'href',
-    'marketplace/index.html',
+    'https://kaarya.id',
   );
   expect(screen.getByText('Coming soon')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Read the case study' })).toHaveAttribute(
@@ -222,7 +222,7 @@ test('the home page keeps every section anchor that other links point to', () =>
     'im-chat',
     'sudoku',
     'cat-gifs',
-    'svaha-marketplace',
+    'kaarya',
     'agent-office',
   ])
     expect(container.querySelector('#' + id), id).not.toBeNull();

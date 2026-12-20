@@ -3,4 +3,3 @@ public/vendor/
 node_modules/
 coverage/
 package-lock.json
-public/marketplace/
