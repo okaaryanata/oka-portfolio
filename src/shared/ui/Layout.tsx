@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import { demoLinks } from './demoLinks';
@@ -67,6 +67,31 @@ export function Layout({
     if (demo && nav.current && link)
       nav.current.scrollLeft = link.offsetLeft - (nav.current.clientWidth - link.offsetWidth) / 2;
   }, [demo]);
+  // The pill behind the current tab slides to the next one. It starts in place the first time.
+  useLayoutEffect(() => {
+    const bar = nav.current;
+    if (demo || !bar) return;
+    const place = (slide: boolean) => {
+      const link = bar.querySelector<HTMLElement>('[aria-current]');
+      if (!link) {
+        bar.dataset.pill = 'off';
+        return;
+      }
+      const shown = bar.dataset.pill === 'on' || bar.dataset.pill === 'slide';
+      bar.style.setProperty('--pill-left', link.offsetLeft + 'px');
+      bar.style.setProperty('--pill-width', link.offsetWidth + 'px');
+      bar.dataset.pill = slide && shown ? 'slide' : 'on';
+    };
+    place(true);
+    // The tabs change width when the font arrives or the window does.
+    let first = true;
+    const observer = new ResizeObserver(() => {
+      if (!first) place(false);
+      first = false;
+    });
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [active, demo]);
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
     const apply = () => {

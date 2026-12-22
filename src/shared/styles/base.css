@@ -211,6 +211,41 @@ main:focus {
   gap: 0.25rem;
 }
 
+/* One pill slides from tab to tab as you scroll into a new section. Without it, or in the phone
+   menu, each tab colours its own background. */
+@media (width > 880px) {
+  .top nav[data-pill] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .top nav[data-pill]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--pill-width);
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    opacity: 0;
+    translate: var(--pill-left) 0;
+    transition: opacity var(--t-press) var(--ease);
+  }
+
+  .top nav[data-pill='on']::before,
+  .top nav[data-pill='slide']::before {
+    opacity: 1;
+  }
+
+  .top nav[data-pill='slide']::before {
+    transition:
+      translate var(--t-spring) var(--ease),
+      width var(--t-spring) var(--ease);
+  }
+}
+
 .top nav a {
   display: flex;
   align-items: center;
@@ -235,6 +270,12 @@ main:focus {
 .top nav a[aria-current] {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+@media (width > 880px) {
+  .top nav[data-pill] a[aria-current] {
+    background: none;
+  }
 }
 
 .tools {
@@ -1532,6 +1573,64 @@ footer a {
 
   :root[data-welcome] .trace > :nth-child(4) {
     animation-delay: calc(var(--gap) * 3);
+  }
+
+  /* The first time you scroll to a section, its opening parts settle into place. The words stay
+     readable the whole time, and the rest of the section doesn't move. */
+  @media screen {
+    [data-arrive]
+      :is(
+        .head,
+        .card,
+        .lane,
+        .about,
+        .skills,
+        .credentials,
+        .contact,
+        .case > .wrap > article,
+        .office-summary .wrap > div,
+        .office-steps > li,
+        .office-cards > article,
+        .office-shots > .shot,
+        .office-server,
+        .office-setup
+      ) {
+      animation: settle 300ms var(--ease) backwards;
+      animation-delay: calc(var(--gap) * var(--turn, 0));
+    }
+
+    [data-arrive='waiting'] * {
+      animation-play-state: paused !important;
+    }
+
+    [data-arrive] :is(.card, .lane, .wrap > div, li, article, .shot, .office-setup) {
+      &:nth-child(2) {
+        --turn: 1;
+      }
+
+      &:nth-child(3) {
+        --turn: 2;
+      }
+
+      &:nth-child(4) {
+        --turn: 3;
+      }
+
+      &:nth-child(5) {
+        --turn: 4;
+      }
+
+      &:nth-child(n + 6) {
+        --turn: 5;
+      }
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0.45;
+      translate: 0 14px;
+    }
   }
 
   .trace li.done i,

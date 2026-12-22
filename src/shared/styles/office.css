@@ -186,9 +186,9 @@
 .office-steps li:not(:last-child)::before {
   content: '';
   position: absolute;
-  top: 1.1rem;
-  right: -1rem;
-  left: 2.7rem;
+  top: calc(0.75rem - 1px);
+  right: -0.85rem;
+  left: 1.9rem;
   height: 2px;
   background: var(--line);
 }
@@ -196,13 +196,13 @@
 .office-steps i {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-bottom: 0.85rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-bottom: 0.7rem;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font: 650 1rem/1 var(--display);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  color: var(--accent);
+  font: 650 0.8rem/1 var(--text);
 }
 
 .office-steps b {
@@ -350,13 +350,56 @@
 }
 
 .office-diagram svg {
+  display: block;
   width: 100%;
   height: auto;
 }
 
 /* Laptops get the wide drawing, phones and tablets the tall one. */
+.diagram {
+  position: relative;
+}
+
 .office-diagram .diagram-wide {
   display: block;
+}
+
+.office-diagram .diagram-hint {
+  margin: -0.5rem 0 1rem;
+  font-size: var(--office-small);
+}
+
+.diagram-box {
+  outline: none;
+  cursor: pointer;
+}
+
+/* The short description of a box, right under or above it. */
+.diagram-note {
+  --note: min(17rem, 100%);
+
+  position: absolute;
+  left: clamp(0px, calc(var(--x) - var(--note) / 2), calc(100% - var(--note)));
+  z-index: 2;
+  width: var(--note);
+  padding-block: 0.5rem;
+  transform-origin: 50% 0;
+}
+
+.diagram-note.above {
+  transform-origin: 50% 100%;
+}
+
+.office-diagram .diagram-note p {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .office-diagram .diagram-tall {
@@ -369,6 +412,9 @@
   fill: var(--paper);
   stroke: var(--line);
   stroke-width: 1.5;
+  transition:
+    fill var(--t-press) var(--ease),
+    stroke var(--t-press) var(--ease);
 }
 
 .diagram-box.accent rect {
@@ -386,23 +432,28 @@
   stroke-dasharray: 5 4;
 }
 
-.diagram-title,
-.diagram-text {
-  text-anchor: middle;
-}
-
 .diagram-title {
+  text-anchor: middle;
   fill: var(--ink);
   font: 650 15px var(--text);
 }
 
-.diagram-text,
 .diagram-label {
   fill: var(--muted);
   font: 14px var(--text);
 }
 
-.diagram-tall .diagram-text,
+/* After the tones above, so an open box looks the same in each of them. */
+.diagram-box:is(:hover, .open) rect {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  stroke: var(--accent);
+}
+
+.diagram-box:focus-visible rect {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
 .diagram-tall .diagram-label {
   font-size: 13px;
 }
@@ -486,6 +537,17 @@
 
 /* The text version opens and closes at its own height where the browser can do that. */
 @media (prefers-reduced-motion: no-preference) {
+  .diagram-note {
+    animation: note var(--t-in) var(--ease);
+  }
+
+  @keyframes note {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
   .office-details {
     interpolate-size: allow-keywords;
   }
@@ -655,9 +717,9 @@
 
   .office-steps li {
     display: grid;
-    grid-template-columns: 2.25rem 8rem minmax(0, 1fr);
-    gap: 0 1rem;
-    padding-bottom: 1.1rem;
+    grid-template-columns: 1.5rem 7.5rem minmax(0, 1fr);
+    gap: 0 0.85rem;
+    padding-bottom: 1rem;
   }
 
   .office-steps li:last-child {
@@ -665,7 +727,7 @@
   }
 
   .office-steps li:not(:last-child)::before {
-    inset: 2.25rem auto 0 calc(1.125rem - 1px);
+    inset: 1.65rem auto 0.15rem calc(0.75rem - 1px);
     width: 2px;
     height: auto;
   }
@@ -677,7 +739,7 @@
   .office-steps b,
   .office-steps span {
     margin: 0;
-    padding-top: 0.4rem;
+    padding-top: 0.05rem;
   }
 
   /* The phone screenshot keeps its caption beside it, so the row has no empty half. */
@@ -771,7 +833,7 @@
 
 @media (width <= 600px) {
   .office-steps li {
-    grid-template-columns: 2.25rem minmax(0, 1fr);
+    grid-template-columns: 1.5rem minmax(0, 1fr);
   }
 
   .office-steps span {

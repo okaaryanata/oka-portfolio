@@ -1,7 +1,7 @@
 import { test, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { Sudoku } from '../src/features/sudoku/Sudoku';
 import { Queens } from '../src/features/queens/Queens';
 import { Maze } from '../src/features/maze/Maze';
@@ -487,10 +487,10 @@ const edges = (rect: Element | null) => {
 test('the case study draws the setup with a text version and says what still goes wrong', () => {
   render(<Office />);
   // The styles show one layout at a time, so both have to name every part.
-  const drawings = screen.getAllByRole('img', { name: /How the agent office fits together/ });
-  expect(drawings.map((drawing) => drawing.getAttribute('class'))).toEqual([
-    'diagram-wide',
-    'diagram-tall',
+  const drawings = screen.getAllByRole('group', { name: /How the agent office fits together/ });
+  expect(drawings.map((drawing) => drawing.parentElement?.className)).toEqual([
+    'diagram diagram-wide',
+    'diagram diagram-tall',
   ]);
   for (const drawing of drawings) {
     for (const part of [
@@ -531,7 +531,7 @@ test('the case study draws the setup with a text version and says what still goe
     const over = parts.slice(parts.indexOf(drawing.querySelector('.diagram-zone')!) + 1);
     expect(over.length).toBeGreaterThanOrEqual(12);
   }
-  const productions = screen.getAllByRole('img', { name: /The production server/ });
+  const productions = screen.getAllByRole('group', { name: /The production server/ });
   expect(productions).toHaveLength(2);
   for (const production of productions)
     for (const part of ['Nginx', 'Web app', 'API, worker', 'Database', 'Cloudflare', 'Resend'])
@@ -551,7 +551,7 @@ test('the case study says the autopilot is in dry run and draws it as not live',
   expect(section).toHaveTextContent('It hasn’t queued a card or merged a pull request yet.');
   expect(section.querySelectorAll('article')).toHaveLength(6);
   expect(section.querySelector('.office-cards')).toHaveClass('dry-run');
-  for (const diagram of screen.getAllByRole('img', {
+  for (const diagram of screen.getAllByRole('group', {
     name: /How the agent office fits together/,
   })) {
     const boxes = [...diagram.querySelectorAll('.diagram-box.dry-run .diagram-title')];
@@ -649,6 +649,85 @@ test('the theme switch fades where the browser can, and not with reduced motion'
   } finally {
     media.mockRestore();
     Reflect.deleteProperty(document, 'startViewTransition');
+  }
+});
+test('each box in the drawings explains itself on hover, tap and keyboard focus', () => {
+  render(<Office />);
+  for (const drawing of [
+    ...screen.getAllByRole('group', { name: /How the agent office fits together/ }),
+    ...screen.getAllByRole('group', { name: /The production server/ }),
+  ]) {
+    const boxes = within(drawing).getAllByRole('button');
+    // Tab stops once in a drawing, and the arrow keys move between its boxes.
+    expect(boxes.filter((box) => box.getAttribute('tabindex') === '0')).toHaveLength(1);
+    const notes = boxes.map((box) => {
+      fireEvent.click(box);
+      const note = screen.getByRole('tooltip');
+      expect(box).toHaveAttribute('aria-describedby', note.id);
+      return note.textContent;
+    });
+    for (const note of notes) expect(note?.length).toBeGreaterThan(10);
+    expect(new Set(notes).size).toBe(boxes.length);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  }
+  const [drawing] = screen.getAllByRole('group', { name: /How the agent office fits together/ });
+  const box = within(drawing).getByRole('button', { name: 'Dispatcher' });
+  // A finger opens the note with one tap and closes it with the next, or with a tap elsewhere.
+  const tap = (target: Element) => {
+    fireEvent.pointerDown(target, { pointerType: 'touch' });
+    fireEvent.click(target);
+  };
+  tap(box);
+  expect(screen.getByRole('tooltip')).toHaveTextContent('at most 2 agents at once');
+  tap(box);
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  tap(box);
+  fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  act(() => box.focus());
+  expect(screen.getByRole('tooltip')).toHaveTextContent('Runs every 5 minutes');
+  fireEvent.keyDown(box, { key: 'ArrowRight' });
+  expect(document.activeElement).not.toBe(box);
+  expect(document.activeElement).toHaveClass('diagram-box', 'open');
+});
+test('sections below the screen settle once when reached, and never wait with reduced motion', () => {
+  const seen: Element[] = [];
+  const original = IntersectionObserver;
+  let reach: (target: Element) => void = () => {};
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: (entries: { isIntersecting: boolean; target: Element }[]) => void) {
+        reach = (target) => callback([{ isIntersecting: true, target }]);
+      }
+      observe = (target: Element) => seen.push(target);
+      unobserve = (target: Element) => seen.splice(seen.indexOf(target), 1);
+      disconnect = () => {};
+    },
+  );
+  const place = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: Element,
+  ) {
+    return { top: this.id === 'limits' ? 5000 : 0 } as DOMRect;
+  });
+  const media = vi.spyOn(window, 'matchMedia');
+  try {
+    const first = render(<Office />);
+    expect(seen.map((section) => section.id)).toEqual(['limits']);
+    expect(seen[0]).toHaveAttribute('data-arrive', 'waiting');
+    const limits = seen[0];
+    reach(limits);
+    expect(limits).toHaveAttribute('data-arrive', 'now');
+    expect(seen).toHaveLength(0);
+    first.unmount();
+    media.mockImplementation((query) => ({ matches: true, media: query }) as MediaQueryList);
+    render(<Office />);
+    expect(document.querySelector('[data-arrive]')).toBeNull();
+  } finally {
+    media.mockRestore();
+    place.mockRestore();
+    vi.stubGlobal('IntersectionObserver', original);
   }
 });
 test('each drawing can shrink to the screen and draws its own arrowheads', () => {

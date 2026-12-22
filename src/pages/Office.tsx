@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Layout } from '../shared/ui/Layout';
+import { useSectionArrival } from '../shared/ui/useSectionArrival';
 import type { Subpage } from '../shared/ui/Layout';
 import {
   OfficeAutopilot,
@@ -34,6 +35,7 @@ export function Office() {
     if (location.hash && window.scrollY === 0)
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   }, []);
+  useSectionArrival('main > section');
   return (
     <Layout subpage={subpage}>
       <main id="main" className="office">
