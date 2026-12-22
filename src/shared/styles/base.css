@@ -22,6 +22,7 @@
   --muted: light-dark(#4a5b75, #a8b8d2);
   --line: light-dark(#dce3ee, #26354f);
   --accent: light-dark(#2456d6, #8fb0ff);
+  --logo: var(--accent);
   --on-accent: light-dark(#fff, #0c1424);
   --read: light-dark(#0f7a6c, #6fe0c8);
   --danger: light-dark(#a33838, #ffb3ab);
@@ -196,14 +197,18 @@ main:focus {
   white-space: nowrap;
 }
 
-.mark {
-  display: grid;
-  place-items: center;
+.logo {
+  flex: none;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: #fff;
+}
+
+.logo-o {
+  fill: var(--logo);
+}
+
+.logo-a {
+  fill: var(--ink);
 }
 
 .top nav {
