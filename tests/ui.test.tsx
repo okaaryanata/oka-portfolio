@@ -691,42 +691,51 @@ test('each box in the drawings explains itself on hover, tap and keyboard focus'
   expect(document.activeElement).not.toBe(box);
   expect(document.activeElement).toHaveClass('diagram-box', 'open');
 });
-test('sections below the screen settle once when reached, and never wait with reduced motion', () => {
-  const seen: Element[] = [];
+test('each piece below the screen comes in once when it is seen, and never waits with reduced motion', () => {
+  type Entry = { target: Element; boundingClientRect: DOMRect; intersectionRect: DOMRect };
+  const watched = new Set<Element>();
   const original = IntersectionObserver;
-  let reach: (target: Element) => void = () => {};
+  let show: (target: Element, top: number, visible: number) => void = () => {};
   vi.stubGlobal(
     'IntersectionObserver',
     class {
-      constructor(callback: (entries: { isIntersecting: boolean; target: Element }[]) => void) {
-        reach = (target) => callback([{ isIntersecting: true, target }]);
+      constructor(callback: (entries: Entry[]) => void) {
+        show = (target, top, visible) => {
+          const box = { top, height: 300 } as DOMRect;
+          const seen = { height: visible } as DOMRect;
+          callback([{ target, boundingClientRect: box, intersectionRect: seen }]);
+        };
       }
-      observe = (target: Element) => seen.push(target);
-      unobserve = (target: Element) => seen.splice(seen.indexOf(target), 1);
+      observe = (target: Element) => watched.add(target);
+      unobserve = (target: Element) => watched.delete(target);
       disconnect = () => {};
     },
   );
-  const place = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
-    this: Element,
-  ) {
-    return { top: this.id === 'limits' ? 5000 : 0 } as DOMRect;
-  });
   const media = vi.spyOn(window, 'matchMedia');
   try {
     const first = render(<Office />);
-    expect(seen.map((section) => section.id)).toEqual(['limits']);
-    expect(seen[0]).toHaveAttribute('data-arrive', 'waiting');
-    const limits = seen[0];
-    reach(limits);
-    expect(limits).toHaveAttribute('data-arrive', 'now');
-    expect(seen).toHaveLength(0);
+    const [near, far] = document.querySelectorAll('.office-steps > li');
+    expect(watched).toContain(near);
+    show(near, 200, 300);
+    expect(near).not.toHaveAttribute('data-arrive');
+    expect(watched).not.toContain(near);
+    show(far, 900, 0);
+    expect(far).toHaveAttribute('data-arrive', 'waiting');
+    // A sliver at the bottom of the screen is too little to notice.
+    show(far, 780, 20);
+    expect(far).toHaveAttribute('data-arrive', 'waiting');
+    show(far, 700, 100);
+    expect(far).toHaveAttribute('data-arrive', 'now');
+    expect(watched).not.toContain(far);
+    fireEvent.animationEnd(far);
+    expect(far).not.toHaveAttribute('data-arrive');
     first.unmount();
+    watched.clear();
     media.mockImplementation((query) => ({ matches: true, media: query }) as MediaQueryList);
     render(<Office />);
-    expect(document.querySelector('[data-arrive]')).toBeNull();
+    expect(watched.size).toBe(0);
   } finally {
     media.mockRestore();
-    place.mockRestore();
     vi.stubGlobal('IntersectionObserver', original);
   }
 });

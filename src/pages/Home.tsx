@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Layout } from '../shared/ui/Layout';
-import { useSectionArrival } from '../shared/ui/useSectionArrival';
+import { useArrival } from '../shared/ui/useArrival';
 import { CaseStudy, Experience, Hero, Training } from '../features/portfolio/ProfileContent';
 import { MoreProjects, SelectedWork } from '../features/portfolio/ProjectGallery';
 import { Contact } from '../features/portfolio/Contact';
@@ -10,7 +10,7 @@ export function Home() {
     if (location.hash && window.scrollY === 0)
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   }, []);
-  useSectionArrival('main > section');
+  useArrival();
   return (
     <Layout>
       <main id="main">

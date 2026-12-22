@@ -1575,61 +1575,23 @@ footer a {
     animation-delay: calc(var(--gap) * 3);
   }
 
-  /* The first time you scroll to a section, its opening parts settle into place. The words stay
-     readable the whole time, and the rest of the section doesn't move. */
+  /* Each piece comes into place once, the first time you scroll to it (useArrival). */
   @media screen {
-    [data-arrive]
-      :is(
-        .head,
-        .card,
-        .lane,
-        .about,
-        .skills,
-        .credentials,
-        .contact,
-        .case > .wrap > article,
-        .office-summary .wrap > div,
-        .office-steps > li,
-        .office-cards > article,
-        .office-shots > .shot,
-        .office-server,
-        .office-setup
-      ) {
-      animation: settle 300ms var(--ease) backwards;
-      animation-delay: calc(var(--gap) * var(--turn, 0));
+    [data-arrive='waiting'] {
+      opacity: 0;
+      translate: 0 28px;
     }
 
-    [data-arrive='waiting'] * {
-      animation-play-state: paused !important;
-    }
-
-    [data-arrive] :is(.card, .lane, .wrap > div, li, article, .shot, .office-setup) {
-      &:nth-child(2) {
-        --turn: 1;
-      }
-
-      &:nth-child(3) {
-        --turn: 2;
-      }
-
-      &:nth-child(4) {
-        --turn: 3;
-      }
-
-      &:nth-child(5) {
-        --turn: 4;
-      }
-
-      &:nth-child(n + 6) {
-        --turn: 5;
-      }
+    [data-arrive='now'] {
+      animation: settle 600ms var(--ease) backwards;
+      animation-delay: calc(80ms * var(--turn, 0));
     }
   }
 
   @keyframes settle {
     from {
-      opacity: 0.45;
-      translate: 0 14px;
+      opacity: 0;
+      translate: 0 28px;
     }
   }
 
