@@ -69,4 +69,4 @@ Stars and delete-for-me are account-specific. Pins are shared. Revoking clears t
 
 The frontend image builds source with Node 24 before copying `dist` into Nginx. Set `public/config.js` before building (or replace `/config.js` in the deployed static directory) to use a different absolute API base ending in `/api/v1`. Add its exact frontend origin to backend CORS_ORIGINS. Never place secrets in frontend configuration.
 
-Serve over HTTPS or localhost with COOP same-origin, COEP require-corp, CORP same-origin, and application/wasm MIME. Supplied Vite/Nginx configurations provide these. The generated service-worker manifest caches the chat shell.
+Serve over HTTPS or localhost with COOP same-origin, COEP require-corp, CORP same-origin, and application/wasm MIME. Supplied Vite/Nginx configurations provide these. Nginx also sends Cache-Control, so browsers check for a new version of every page and file after a release; only hashed `/assets/` files and fonts are reused without asking. The generated service-worker manifest caches the chat shell.
