@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Layout } from '../shared/ui/Layout';
 import type { Subpage } from '../shared/ui/Layout';
 import {
+  OfficeAutopilot,
   OfficeFlow,
   OfficeHero,
   OfficeLimits,
@@ -12,12 +13,14 @@ const subpage: Subpage = {
   label: 'Case study sections',
   links: [
     ['how', 'How it works'],
+    ['autopilot', 'Autopilot'],
     ['limits', 'Limits'],
     ['status-page', 'Status page'],
     ['setup', 'VPS setup'],
   ],
   sections: [
     ['how', 'how'],
+    ['autopilot', 'autopilot'],
     ['limits', 'limits'],
     ['status-page', 'status-page'],
     ['setup', 'setup'],
@@ -36,6 +39,7 @@ export function Office() {
       <main id="main" className="office">
         <OfficeHero />
         <OfficeFlow />
+        <OfficeAutopilot />
         <OfficeLimits />
         <OfficeStatusPage />
         <OfficeSetup />

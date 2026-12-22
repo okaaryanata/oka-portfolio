@@ -1,7 +1,7 @@
 import { MailIcon } from '../../shared/ui/icons';
 import { screenshots, terminals, vpsSize } from './officeContent';
 import type { Screenshot, TerminalOutput } from './officeContent';
-import { OfficeDiagram } from './OfficeDiagram';
+import { OfficeDiagram, ProductionDiagram } from './OfficeDiagram';
 function Shot({ shot }: { shot: Screenshot }) {
   return (
     <figure className={shot.className ? 'shot ' + shot.className : 'shot'}>
@@ -36,20 +36,35 @@ function Terminal({ terminal }: { terminal: TerminalOutput }) {
     </figure>
   );
 }
+function Cards({ items }: { items: readonly (readonly [title: string, text: string])[] }) {
+  return (
+    <div className="office-cards">
+      {items.map(([title, text]) => (
+        <article key={title}>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
 const steps = [
-  ['Card', 'A card or a short note says what to build, for which role and model.'],
-  ['Queue', 'Only queued jobs run. A daily limit caps new ones.'],
-  ['Start', 'When a slot is free, the job starts in its own worktree.'],
+  ['Card', 'A Trello card says what to build, for which role, and what could go wrong.'],
+  ['Queue', 'Only queued jobs run, up to 40 new ones a day.'],
+  ['Start', 'When a slot is free, the job starts in its own copy of the code.'],
   ['Code', 'The agent codes and tests as a Linux user with no GitHub access.'],
-  ['Check', 'The same checks as CI run. If they fail, nothing is pushed.'],
+  [
+    'Check',
+    'The same checks as CI run. If they fail, the agent gets one try to fix it. Nothing is pushed until they pass.',
+  ],
   ['Pull request', 'GitHub CI runs. A second agent reviews risky changes.'],
-  ['Merge', 'Squash merge after CI and review. Worker agents can’t merge or deploy.'],
+  ['Merge', 'Squash merge after CI, a review and my yes. The code workers can’t merge or deploy.'],
 ] as const;
 const roles = [
   [
     'Lead',
     'Claude',
-    'Turns my plans into cards, briefs the other agents, reviews and merges when checks pass',
+    'Turns my plans into cards, briefs the other agents, checks the queue, reviews pull requests, and merges after I say yes',
   ],
   [
     'Spec and design',
@@ -68,30 +83,53 @@ const roles = [
   ],
   ['QA', 'Codex or Claude', 'Reviews a change another session wrote. Reports only, never commits'],
 ] as const;
+const autopilot = [
+  [
+    'Pick the next card',
+    'Every 5 minutes, after the dispatcher, it reads the Ready list in Trello. It would queue the highest priority card that fits the daily limits.',
+  ],
+  [
+    'Ask for a review',
+    'When CI passes, it would ask a separate agent to review the pull request. The reviewer has to check every risk written on the card and show evidence for each one.',
+  ],
+  [
+    'Pass on questions',
+    'When a worker stops with a question, it would move the card to Blocked, post the question there and alert my phone.',
+  ],
+  [
+    'Try one fix',
+    'When CI or the review fails, it would send the details back to the same agent once. If that fails too, it stops and waits for me.',
+  ],
+  [
+    'Merge only small, low-risk changes',
+    'It could merge a small change in low-risk files after green CI and a passed review, through a separate account that checks the change again. Everything else waits for me, including sign-in, payments, database changes and server setup.',
+  ],
+  ['Stay out of releases', 'It can’t release or deploy. I still do that by hand.'],
+] as const;
 const limits = [
   [
     'Separate worker user',
-    'Code jobs run as a Linux user with no GitHub key and no access to my logins. The worker can’t push to GitHub itself. The dispatcher pushes only changes that passed the checks.',
+    'Code jobs run as a Linux user with no GitHub key and no access to my GitHub login. The worker can’t push to GitHub itself. The dispatcher pushes only changes that passed the checks.',
   ],
   [
     'Internet allow list',
-    'That user can only reach the model APIs and package registries. A proxy and a firewall rule block the rest.',
+    'That user can only reach the model APIs, package registries and the downloads its tests need. A proxy and a firewall rule block the rest.',
   ],
   [
     'Protected main',
     'The only way into main is a pull request with the required check passing. Squash merge only, no force push.',
   ],
   [
-    '400-line limit',
-    'The dispatcher rejects a change over 400 lines before it’s pushed, so big cards have to be split. When a change can’t be split, Codex runs outside the queue and the same checks apply.',
+    'Size limit',
+    'The dispatcher rejects a change over 1,000 lines before it’s pushed. The repo rules tell agents to stay within 400, because small pull requests are easier to review. Bigger cards get split.',
   ],
   [
     'No public ports',
-    'I reach the server over a private network only. It has no production access, and I deploy to production by hand.',
+    'The server has no public ports, and I connect over a private network. It has no production access, and I deploy to production by hand.',
   ],
   [
     'Limits in one file',
-    'Workers at once, new jobs per day and runs on expensive models are set in one config file. The dispatcher enforces them.',
+    '2 agents at once, 5 active jobs and 40 new jobs a day are set in one config file, with a lower cap for expensive models. The dispatcher enforces them.',
   ],
 ] as const;
 const setup = [
@@ -101,11 +139,11 @@ const setup = [
   ],
   [
     'Lock down access',
-    'No public ports, private network only, and secrets in a folder only root can read.',
+    'No public ports, private network only, and no production keys on this server.',
   ],
   [
     'Rootless Docker',
-    'Each worktree gets its own Compose project and ports, so two jobs can run tests at the same time.',
+    'Docker runs without root. Tests that need a database start their own and throw it away after.',
   ],
   [
     'Restrict the worker user',
@@ -113,25 +151,34 @@ const setup = [
   ],
   [
     'CI runners',
-    'Two self-hosted GitHub Actions runners. Heavy checks share a slot limit, and the slowest tests run nightly.',
+    'Four self-hosted GitHub Actions runners: two for the product, one for the office scripts and one for another project. Heavy checks share a slot limit, and the slowest tests run nightly.',
+  ],
+  [
+    'CI checks',
+    'Each pull request runs the checks its files need: gitleaks for secrets, OSV and govulncheck for known vulnerabilities, golangci-lint with gosec, Redocly for the API contract, Vitest, Playwright, and API tests on PostGIS.',
+  ],
+  [
+    'Code map',
+    'Agents look up functions in a map of the repo (codebase-memory) instead of reading whole files. It’s refreshed after merges.',
   ],
   [
     'Monitoring',
-    'Every 10 minutes a script checks for stuck jobs, disk, memory, swap, load and Docker, and alerts my phone. A stopped CI runner shows on the status page.',
+    'Every 10 minutes a script checks for stuck jobs, disk, memory, swap, load and Docker, and alerts my phone. Beszel keeps the charts for this dev server.',
   ],
   [
     'Backups',
-    'An encrypted backup goes to Google Drive every day, and I get a reminder before an access token expires.',
+    'The office’s own data is encrypted and sent to Google Drive every day, and I get a reminder before an access token expires.',
   ],
   [
     'Benchmark',
-    'Before and after each round of changes, I run a benchmark with fake agents. It uses no tokens.',
+    'I measured the first rounds of changes with fake agents, which use no tokens. The last run was December 14.',
   ],
 ] as const;
 const stillWrong = [
-  'About 1 in 7 jobs from a card ends without a usable result.',
-  '39% of pull requests failed CI on the first push last week.',
+  'In the week to December 22, 71 of 168 jobs ended without a merged change or a finished report. 38 failed my checks, 24 stopped to ask a question, and 9 failed or had their pull request closed.',
+  '13 of 109 pull requests didn’t pass CI on the first push that week.',
   'Codex doesn’t report its cost yet, so the cost figures cover Claude only.',
+  'Autopilot hasn’t done real work yet. It’s still in dry run, so I don’t know how it handles a full day.',
 ] as const;
 const results = [
   ['71 to 198', 'Jobs per hour with 1 agent and with 3'],
@@ -169,7 +216,7 @@ export function OfficeHero() {
             </div>
             <div>
               <dt>Tools</dt>
-              <dd>Bash, Python, Claude Code, Codex, GitHub Actions, Docker</dd>
+              <dd>Bash, Python, Claude Code, Codex, Trello, GitHub Actions, Docker</dd>
             </div>
             <div>
               <dt>Server</dt>
@@ -192,16 +239,16 @@ export function OfficeHero() {
             <p className="kind">What I built</p>
             <p>
               A job queue on the VPS. A card goes into the queue, and a dispatcher starts an agent
-              for it when a slot is free. Each agent gets one card, one role and its own git
-              worktree.
+              for it when a slot is free. Each agent gets one card, one role and its own copy of the
+              code.
             </p>
           </div>
           <div>
             <p className="kind">Result</p>
             <p>
-              The agents work while I’m away from the laptop. In the last 7 days, 33 pull requests
-              went through CI and 20 passed on the first push. Nothing reaches main without a pull
-              request, green CI and a review. I deploy to production by hand.
+              The agents work while I’m away from the laptop. In the week to December 22, 109 pull
+              requests went through CI and 96 passed on the first push. Nothing reaches main without
+              a pull request, green CI, a review and my yes. I deploy to production by hand.
             </p>
           </div>
         </div>
@@ -250,6 +297,30 @@ export function OfficeFlow() {
           </tbody>
         </table>
       </div>
+      <p className="office-note">
+        When Codex reaches its usage limit, backend jobs can move to Claude. Risky reviews wait, so
+        Claude never reviews backend code that Claude wrote.
+      </p>
+    </section>
+  );
+}
+export function OfficeAutopilot() {
+  return (
+    <section className="wrap block" id="autopilot" aria-labelledby="autopilot-heading">
+      <div className="head">
+        <h2 id="autopilot-heading">Autopilot, still in dry run</h2>
+        <p>
+          The dispatcher runs the queue, but someone still has to fill it, read the results and
+          chase failures. Autopilot is my next step for that. I added it on December 22. It’s still
+          in dry run: it reads everything and logs what it would do. It hasn’t queued a card or
+          merged a pull request yet.
+        </p>
+      </div>
+      <Cards items={autopilot} />
+      <p className="office-note">
+        I’ll turn it on when I’m happy with what it logs, and I’ll watch the first real merge
+        myself.
+      </p>
     </section>
   );
 }
@@ -263,18 +334,11 @@ export function OfficeLimits() {
           GitHub settings. A rule in a prompt is easy for an agent to skip.
         </p>
       </div>
-      <div className="office-cards">
-        {limits.map(([title, text]) => (
-          <article key={title}>
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </article>
-        ))}
-      </div>
+      <Cards items={limits} />
       <p className="office-note">
-        The agents also have a list of blocked commands. It stops common mistakes, but an agent can
-        get around it, for example by editing a Makefile and running it. The separate user, branch
-        protection, CI and the review before merge are what actually stop a bad change.
+        The agents also have a list of blocked commands. It stops common mistakes, but I don’t count
+        on it. The separate user, branch protection, CI and the review before merge are what
+        actually stop a bad change.
       </p>
     </section>
   );
@@ -319,8 +383,8 @@ export function OfficeSetup() {
           <div className="office-server">
             <p className="kind">Server</p>
             <p>
-              {vpsSize}. Ubuntu 24.04, two self-hosted CI runners, 2 agents at once. The benchmark
-              shows a third fits.
+              {vpsSize}. Ubuntu 24.04, four self-hosted CI runners, 2 agents at once. The December
+              14 benchmark showed a third fits.
             </p>
           </div>
         </div>
@@ -338,6 +402,8 @@ export function OfficeSetup() {
       </div>
       <h3 className="office-subhead">How it fits together</h3>
       <OfficeDiagram />
+      <h3 className="office-subhead">Production</h3>
+      <ProductionDiagram />
       <h2 className="office-results-title" id="still-wrong">
         What still goes wrong
       </h2>
@@ -358,8 +424,8 @@ export function OfficeSetup() {
         ))}
       </dl>
       <p className="office-note">
-        The benchmark uses fake agents, so the numbers measure the queue and the server, not model
-        speed.
+        Measured on December 13 and 14 with fake agents, so the numbers show the queue and the
+        server, not model speed. The API spec has grown since then.
       </p>
       <div className="actions office-end">
         <a className="button" href="index.html#work">

@@ -457,6 +457,7 @@ test('the agent office case study links back to the portfolio and to each of its
   for (const link of nav.querySelectorAll('a'))
     expect(container.querySelector(link.getAttribute('href')!), link.textContent).not.toBeNull();
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
+  expect(nav.querySelectorAll('a')).toHaveLength(5);
   expect(screen.getByRole('table')).toHaveTextContent('Codex');
 });
 test('the case study shows its screenshots, server size and terminal output as text', () => {
@@ -486,9 +487,25 @@ test('the case study draws the setup with a text version and says what still goe
     'Codex sandbox',
     'GitHub · protected main',
     'Google Drive',
+    'Trello',
+    'Allow-list proxy',
+    'Code map',
+    '4 CI runners',
+    'Rootless Docker',
+    'Status page',
+    'Monitoring',
+    'Backup',
+    'Model APIs',
+    'ntfy',
   ])
     expect(diagram).toHaveTextContent(part);
-  expect(screen.getByText(/The server has no public ports/)).toBeInTheDocument();
+  const production = screen.getByRole('img', { name: /The production server/ });
+  for (const part of ['Nginx', 'Web app', 'API, worker', 'Database', 'Cloudflare', 'Resend'])
+    expect(production).toHaveTextContent(part);
+  expect(screen.getByText(/Production is a separate server/)).toBeInTheDocument();
+  expect(
+    screen.getByText(/My Mac reaches the dev server over a private network/),
+  ).toBeInTheDocument();
   // The lead session runs in the Claude app, so it sits above the server box, not inside it.
   const lead = [...diagram.querySelectorAll('.diagram-title')].find(
     (node) => node.textContent === 'Claude lead session',
@@ -498,24 +515,52 @@ test('the case study draws the setup with a text version and says what still goe
   expect(leadTop + 68).toBeLessThan(serverTop);
   // Every arrow is drawn after the server box, so the box's fill can't hide one.
   const parts = [...diagram.querySelectorAll('.diagram-zone, .diagram-arrow')];
-  expect(parts.indexOf(diagram.querySelector('.diagram-zone')!)).toBeLessThan(
-    parts.findIndex((node) => node.getAttribute('d') === 'M230 78 V152'),
-  );
+  const zone = parts.indexOf(diagram.querySelector('.diagram-zone')!);
+  for (const path of ['M206 78 V284 H240 V298', 'M40 78 V248', 'M402 198 V600 H382'])
+    expect(
+      parts.findIndex((node) => node.getAttribute('d') === path),
+      path,
+    ).toBeGreaterThan(zone);
   const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
-  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(3);
+  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(4);
   expect(screen.getByRole('table')).toHaveTextContent('Spec and design');
   expect(document.body.textContent).not.toMatch(/I review and (squash-)?merge|I merge/);
+});
+test('the case study says the autopilot is in dry run and draws it as not live', () => {
+  render(<Office />);
+  const section = screen.getByRole('region', { name: 'Autopilot, still in dry run' });
+  expect(section).toHaveTextContent('It hasn’t queued a card or merged a pull request yet.');
+  expect(section.querySelectorAll('article')).toHaveLength(6);
+  const diagram = screen.getByRole('img', { name: /How the agent office fits together/ });
+  const boxes = [...diagram.querySelectorAll('.diagram-box.dry-run .diagram-title')];
+  expect(boxes.map((node) => node.textContent)).toEqual(['Autopilot (dry run)']);
+  expect(diagram.querySelectorAll('.diagram-arrow.dry-run')).toHaveLength(3);
+  const css = readFileSync(resolve(import.meta.dirname, '../src/shared/styles/office.css'), 'utf8');
+  expect(css).toMatch(/\.diagram-box\.dry-run rect \{[^}]*stroke-dasharray/);
+  expect(css).toMatch(/\.diagram-arrow\.dry-run \{[^}]*stroke-dasharray/);
+});
+test('the case study dates its older screenshots and figures', () => {
+  render(<Office />);
+  expect(screen.getByText(/Today view on December 16/)).toBeInTheDocument();
+  expect(screen.getByText(/CI and server view on December 15/)).toBeInTheDocument();
+  expect(screen.getByText(/Phone alerts from ntfy in mid-December/)).toBeInTheDocument();
+  expect(screen.getByText(/svaha-dispatch list from December 15/)).toBeInTheDocument();
+  expect(screen.getByText(/Measured on December 13 and 14/)).toBeInTheDocument();
+  expect(document.body.textContent).not.toMatch(/last 7 days|last week|1 in 7/);
 });
 const screenshotsShown = () => [...document.querySelectorAll('.shot img')];
 test('the case study names no network address or private network', () => {
   const { container } = render(<Office />);
   const alts = [...container.querySelectorAll('[alt]')].map((node) => node.getAttribute('alt'));
-  const diagram = container.querySelector('.office-diagram svg')?.textContent ?? '';
-  expect(diagram.length).toBeGreaterThan(100);
-  const text = [container.textContent, diagram, ...alts].join('\n');
+  const diagrams = [...container.querySelectorAll('.office-diagram svg')].map(
+    (node) => node.textContent ?? '',
+  );
+  expect(diagrams).toHaveLength(2);
+  for (const diagram of diagrams) expect(diagram.length).toBeGreaterThan(100);
+  const text = [container.textContent, ...diagrams, ...alts].join('\n');
   expect(text).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
   expect(text).not.toMatch(
-    /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/home\/|\.ts\.net/i,
+    /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/(home|srv|etc|opt|root)\/|\.ts\.net|localhost|:\d{4,5}\b/i,
   );
 });
 test('the case study header tab follows the section being read', () => {
@@ -525,6 +570,7 @@ test('the case study header tab follows the section being read', () => {
   expect(currentLinks()).toEqual([]);
   for (const [section, tab] of [
     ['how', 'How it works'],
+    ['autopilot', 'Autopilot'],
     ['limits', 'Limits'],
     ['status-page', 'Status page'],
     ['setup', 'VPS setup'],

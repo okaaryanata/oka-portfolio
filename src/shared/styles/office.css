@@ -272,6 +272,11 @@
   stroke: color-mix(in srgb, var(--read) 55%, var(--line));
 }
 
+.diagram-box.dry-run rect {
+  stroke: var(--muted);
+  stroke-dasharray: 5 4;
+}
+
 .diagram-title,
 .diagram-text {
   text-anchor: middle;
@@ -285,7 +290,7 @@
 .diagram-text,
 .diagram-label {
   fill: var(--muted);
-  font: 12px var(--text);
+  font: 13px var(--text);
 }
 
 .diagram-side {
@@ -320,8 +325,23 @@
   stroke-width: 1.5;
 }
 
+.diagram-arrow.dry-run {
+  stroke-dasharray: 5 4;
+}
+
+.diagram-group {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
 .diagram-head {
   fill: var(--muted);
+}
+
+.office-diagram p {
+  max-width: 60ch;
+  color: var(--muted);
 }
 
 .office-diagram ul {
