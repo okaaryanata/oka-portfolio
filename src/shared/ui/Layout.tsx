@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { ReactNode } from 'react';
 import { demoLinks } from './demoLinks';
 import type { DemoId } from './demoLinks';
@@ -68,8 +69,17 @@ export function Layout({
   }, [demo]);
   function toggleTheme() {
     const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
+    const apply = () => {
+      flushSync(() => setTheme(next));
+      document.documentElement.dataset.theme = next;
+    };
+    // The page fades between themes where the browser can, instead of flashing.
+    if (
+      'startViewTransition' in document &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      document.startViewTransition(apply);
+    else apply();
     try {
       localStorage.setItem('oka-theme', next);
     } catch {

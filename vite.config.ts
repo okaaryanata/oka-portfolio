@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { resolve } from 'node:path';
 const headers = {
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -9,8 +10,19 @@ const headers = {
 const proxy = {
   '/api': { target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8081', ws: true },
 };
+// Vite drops attributes it doesn't know from the built script tag, so this adds the one that holds
+// the first paint until the page has rendered. Without it a page change would animate to a blank page.
+const paintWithContent: Plugin = {
+  name: 'paint-with-content',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html) =>
+      html.replace('<script type="module"', '<script type="module" blocking="render"'),
+  },
+};
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), paintWithContent],
   server: {
     host: '127.0.0.1',
     port: Number(process.env.PORT || 4173),

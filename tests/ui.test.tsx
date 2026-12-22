@@ -605,6 +605,52 @@ test('the case study header tab follows the section being read', () => {
     expect(currentLinks(), section).toEqual([tab]);
   }
 });
+test('every movement is off with reduced motion, and the timings are shared', () => {
+  const read = (name: string) =>
+    readFileSync(resolve(import.meta.dirname, '../src/shared/styles', name), 'utf8');
+  for (const name of ['base.css', 'office.css']) {
+    // Keep only what applies outside "no-preference" blocks: no keyframes or page changes there.
+    let rest = read(name);
+    for (;;) {
+      const start = rest.indexOf('@media (prefers-reduced-motion: no-preference)');
+      if (start < 0) break;
+      let depth = 0,
+        end = rest.indexOf('{', start);
+      do {
+        if (rest[end] === '{') depth += 1;
+        if (rest[end] === '}') depth -= 1;
+        end += 1;
+      } while (depth);
+      rest = rest.slice(0, start) + rest.slice(end);
+    }
+    expect(rest).not.toMatch(/@keyframes|@view-transition|animation: (?!none)|details-content/);
+    // Colour changes and presses may stay, and the reduced-motion rule turns them off.
+    for (const [rule] of rest.matchAll(/transition:[^;]+;/g))
+      if (!rule.includes('none')) expect(rule).not.toMatch(/\d+m?s\b/);
+  }
+  expect(read('base.css')).toMatch(
+    /prefers-reduced-motion: reduce\) \{[^}]*transition: none !important;\s*animation: none !important;/,
+  );
+});
+test('the theme switch fades where the browser can, and not with reduced motion', () => {
+  document.documentElement.dataset.theme = 'light';
+  const start = vi.fn((apply: () => void) => apply());
+  Object.defineProperty(document, 'startViewTransition', { value: start, configurable: true });
+  const media = vi.spyOn(window, 'matchMedia');
+  try {
+    render(<Layout>Content</Layout>);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+    expect(start).toHaveBeenCalledOnce();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    media.mockImplementation((query) => ({ matches: true, media: query }) as MediaQueryList);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+    expect(start).toHaveBeenCalledOnce();
+    expect(document.documentElement.dataset.theme).toBe('light');
+  } finally {
+    media.mockRestore();
+    Reflect.deleteProperty(document, 'startViewTransition');
+  }
+});
 test('each drawing can shrink to the screen and draws its own arrowheads', () => {
   const { container } = render(<Office />);
   // A hidden drawing can't lend its arrowhead, so each one has to define what it uses.

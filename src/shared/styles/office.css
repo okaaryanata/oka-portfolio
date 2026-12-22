@@ -337,6 +337,18 @@
   border-radius: var(--office-radius);
 }
 
+/* A pressed screenshot gives a little, like the buttons. */
+.shot > a img {
+  transition: scale var(--press-time, var(--t-spring)) var(--press-ease, var(--spring));
+}
+
+.shot > a:active img {
+  --press-time: var(--t-press);
+  --press-ease: var(--ease);
+
+  scale: 0.98;
+}
+
 .office-diagram svg {
   width: 100%;
   height: auto;
@@ -470,6 +482,29 @@
 
 .office-details[open] summary::before {
   content: '−';
+}
+
+/* The text version opens and closes at its own height where the browser can do that. */
+@media (prefers-reduced-motion: no-preference) {
+  .office-details {
+    interpolate-size: allow-keywords;
+  }
+
+  .office-details::details-content {
+    overflow: clip;
+    block-size: 0;
+    opacity: 0;
+    transition:
+      block-size var(--t-out) var(--ease),
+      opacity var(--t-out) var(--ease),
+      content-visibility var(--t-out) allow-discrete;
+  }
+
+  .office-details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    transition-duration: var(--t-in);
+  }
 }
 
 .office-details ul {
