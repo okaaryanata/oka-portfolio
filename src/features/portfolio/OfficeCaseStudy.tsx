@@ -36,9 +36,16 @@ function Terminal({ terminal }: { terminal: TerminalOutput }) {
     </figure>
   );
 }
-function Cards({ items }: { items: readonly (readonly [title: string, text: string])[] }) {
+function Cards({
+  items,
+  dryRun,
+}: {
+  items: readonly (readonly [title: string, text: string])[];
+  /** Dashed borders, like the autopilot box in the drawing: this part isn't live. */
+  dryRun?: boolean;
+}) {
   return (
-    <div className="office-cards">
+    <div className={dryRun ? 'office-cards dry-run' : 'office-cards'}>
       {items.map(([title, text]) => (
         <article key={title}>
           <h3>{title}</h3>
@@ -269,13 +276,14 @@ export function OfficeFlow() {
       <ol className="office-steps">
         {steps.map(([title, text], index) => (
           <li key={title}>
-            <b>
-              {index + 1}. {title}
-            </b>
+            <i aria-hidden="true">{index + 1}</i>
+            <b>{title}</b>
             <span>{text}</span>
           </li>
         ))}
       </ol>
+      <h3 className="office-subhead">How it fits together</h3>
+      <OfficeDiagram />
       <h3 className="office-subhead">Roles</h3>
       <div className="office-table" role="region" aria-label="Roles" tabIndex={0}>
         <table>
@@ -316,7 +324,7 @@ export function OfficeAutopilot() {
           merged a pull request yet.
         </p>
       </div>
-      <Cards items={autopilot} />
+      <Cards items={autopilot} dryRun />
       <p className="office-note">
         I’ll turn it on when I’m happy with what it logs, and I’ll watch the first real merge
         myself.
@@ -358,13 +366,18 @@ export function OfficeStatusPage() {
           <Shot shot={screenshots.today} />
           <Shot shot={screenshots.server} />
         </div>
-        <Shot shot={screenshots.alerts} />
-        <h3 className="office-subhead">From the terminal</h3>
-        <p className="office-note office-lead-in">
-          When I’m already in an SSH session, <code>svaha-status</code> (at the top of this page)
-          and <code>svaha-dispatch list</code> give me the same picture without opening the page.
-        </p>
-        <Terminal terminal={terminals.dispatch} />
+        <div className="office-away">
+          <Shot shot={screenshots.alerts} />
+          <div>
+            <h3>From the terminal</h3>
+            <p className="office-note office-lead-in">
+              When I’m already in an SSH session, <code>svaha-status</code> (at the top of this
+              page) and <code>svaha-dispatch list</code> give me the same picture without opening
+              the page.
+            </p>
+            <Terminal terminal={terminals.dispatch} />
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -372,61 +385,65 @@ export function OfficeStatusPage() {
 export function OfficeSetup() {
   return (
     <section className="wrap block" id="setup" aria-labelledby="setup-heading">
-      <div className="office-setup">
-        <div>
+      <div className="office-setup-head">
+        <div className="head">
           <h2 id="setup-heading">Setting up the VPS</h2>
-          <p className="office-intro">
+          <p>
             A bootstrap script installs the tools on a fresh Ubuntu 24.04 server, without any
             logins. I did the rest in small steps. A read-only check script lists any step that’s
             still missing.
           </p>
-          <div className="office-server">
-            <p className="kind">Server</p>
-            <p>
-              {vpsSize}. Ubuntu 24.04, four self-hosted CI runners, 2 agents at once. The December
-              14 benchmark showed a third fits.
-            </p>
-          </div>
         </div>
-        <ol>
-          {setup.map(([title, text], index) => (
-            <li key={title}>
-              <b aria-hidden="true">{index + 1}</b>
-              <div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="office-server">
+          <p className="kind">Server</p>
+          <p>
+            {vpsSize}. Ubuntu 24.04, four self-hosted CI runners, 2 agents at once. The December 14
+            benchmark showed a third fits.
+          </p>
+        </div>
       </div>
-      <h3 className="office-subhead">How it fits together</h3>
-      <OfficeDiagram />
+      <ol className="office-setup">
+        {setup.map(([title, text], index) => (
+          <li key={title}>
+            <b aria-hidden="true">{index + 1}</b>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
       <h3 className="office-subhead">Production</h3>
       <ProductionDiagram />
-      <h2 className="office-results-title" id="still-wrong">
-        What still goes wrong
-      </h2>
-      <ul className="office-wrong">
-        {stillWrong.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <h2 className="office-results-title" id="results">
-        Benchmark results
-      </h2>
-      <dl className="office-results">
-        {results.map(([value, label]) => (
-          <div key={value}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="office-note">
-        Measured on December 13 and 14 with fake agents, so the numbers show the queue and the
-        server, not model speed. The API spec has grown since then.
-      </p>
+      <div className="office-outcome">
+        <div>
+          <h2 className="office-results-title" id="still-wrong">
+            What still goes wrong
+          </h2>
+          <ul className="office-wrong">
+            {stillWrong.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="office-results-title" id="results">
+            Benchmark results
+          </h2>
+          <dl className="office-results">
+            {results.map(([value, label]) => (
+              <div key={value}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="office-note">
+            Measured on December 13 and 14 with fake agents, so the numbers show the queue and the
+            server, not model speed. The API spec has grown since then.
+          </p>
+        </div>
+      </div>
       <div className="actions office-end">
         <a className="button" href="index.html#work">
           Back to portfolio

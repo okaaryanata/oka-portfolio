@@ -1,16 +1,45 @@
 /* Agent office case study page */
 
+.office {
+  --office-small: 0.95rem;
+  --office-radius: 18px;
+}
+
+.office .block {
+  padding-block: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+/* Every section opens the same way: the heading, then its intro under it. */
+.office .head {
+  display: grid;
+  justify-content: start;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+.office .head p {
+  max-width: 66ch;
+}
+
+.office p,
+.office li,
+.office td,
+.office figcaption {
+  text-wrap: pretty;
+}
+
 .office-back {
   padding-top: 1.25rem;
 }
 
 .office-hero {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 2.5rem clamp(2rem, 4vw, 3.5rem);
+  padding-block: clamp(1rem, 2vw, 1.75rem) clamp(2.5rem, 5vw, 4.5rem);
 }
 
 .office-hero h1 {
-  font-size: clamp(2.3rem, 1.2rem + 3.5vw, 3.9rem);
+  font-size: clamp(2.3rem, 1.4rem + 2.8vw, 3.6rem);
 }
 
 .office-hero .kind {
@@ -18,10 +47,16 @@
 }
 
 .office-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 2.25rem;
-  font-size: 0.95rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1.5rem;
+  font-size: var(--office-small);
+}
+
+.office-facts div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
 }
 
 .office-facts dt {
@@ -30,6 +65,7 @@
 
 .office-facts dd {
   font-weight: 600;
+  text-wrap: balance;
 }
 
 .shot figcaption,
@@ -37,6 +73,12 @@
   margin-top: 0.6rem;
   color: var(--muted);
   font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.shot figcaption .text-link {
+  display: flex;
+  width: fit-content;
 }
 
 .shot img {
@@ -44,7 +86,7 @@
   width: 100%;
   height: auto;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--office-radius);
   background: var(--deep);
 }
 
@@ -58,7 +100,7 @@
   padding: 0.75rem 1rem;
   border: 1px solid light-dark(transparent, #2b3f66);
   border-bottom: 0;
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--office-radius) var(--office-radius) 0 0;
   background: #1a2b4d;
 }
 
@@ -75,15 +117,28 @@
   padding: 1rem 1.15rem 1.2rem;
   border: 1px solid light-dark(transparent, #2b3f66);
   border-top: 0;
-  border-radius: 0 0 18px 18px;
-  background: var(--deep);
+  border-radius: 0 0 var(--office-radius) var(--office-radius);
+
+  /* A lighter edge shows where more output is hidden, and goes away at the end of the scroll. */
+  background:
+    linear-gradient(to left, var(--deep) 40%, transparent) right / 3rem 100% no-repeat local,
+    linear-gradient(to left, rgb(143 176 255 / 34%), transparent) right / 1.5rem 100% no-repeat
+      scroll,
+    var(--deep);
   color: #d5e0f5;
   font:
-    0.75rem/1.6 ui-monospace,
+    0.8125rem/1.6 ui-monospace,
     'SF Mono',
     Menlo,
     Consolas,
     monospace;
+}
+
+/* The site's inline code style would put a grey chip behind every line. */
+.terminal pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
 }
 
 .terminal pre:focus-visible {
@@ -97,7 +152,7 @@
 }
 
 .office-lead-in {
-  margin: 0 0 1.25rem;
+  margin: 0.5rem 0 1.25rem;
 }
 
 .office-summary > .wrap {
@@ -116,39 +171,62 @@
 
 .office-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The line between the numbers shows that one step leads to the next. */
 .office-steps li {
-  padding: 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--paper);
+  position: relative;
+}
+
+.office-steps li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  right: -1rem;
+  left: 2.7rem;
+  height: 2px;
+  background: var(--line);
+}
+
+.office-steps i {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 0.85rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 650 1rem/1 var(--display);
 }
 
 .office-steps b {
   display: block;
-  font: 650 1.05rem var(--display);
+  margin-bottom: 0.25rem;
+  font: 650 1.125rem/1.25 var(--display);
 }
 
 .office-steps span {
+  display: block;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--office-small);
+  line-height: 1.5;
 }
 
 .office-subhead {
-  margin: 3rem 0 0.9rem;
+  margin: clamp(2.5rem, 4vw, 3.5rem) 0 1.1rem;
   font-size: 1.5rem;
 }
 
 .office-table {
   overflow-x: auto;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--office-radius);
   background: var(--paper);
 }
 
@@ -156,7 +234,7 @@
   width: 100%;
   min-width: 620px;
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: var(--office-small);
 }
 
 .office-table th,
@@ -164,6 +242,13 @@
   padding: 0.75rem 1.1rem;
   text-align: left;
   vertical-align: top;
+}
+
+@media (width >= 1000px) {
+  .office-table th,
+  .office-table td:nth-child(2) {
+    white-space: nowrap;
+  }
 }
 
 .office-table thead th {
@@ -186,32 +271,39 @@
 
 .office-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
 .office-cards article {
-  padding: 1.35rem;
+  padding: 1.35rem 1.4rem 1.45rem;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--office-radius);
   background: var(--paper);
 }
 
+/* Dashed means not live yet, the same as in the drawing. */
+.office-cards.dry-run article {
+  border: 1.5px dashed color-mix(in srgb, var(--muted) 60%, var(--line));
+  background: none;
+}
+
 .office-cards h3 {
-  margin-bottom: 0.35rem;
-  font-size: 1.15rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.125rem;
 }
 
 .office-cards p {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--office-small);
+  line-height: 1.6;
 }
 
 .office-note {
   max-width: 72ch;
   margin-top: 1.25rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--office-small);
 }
 
 .office-wash {
@@ -219,41 +311,46 @@
   background: var(--wash);
 }
 
-/* One screenshot per row, so the status page text is readable. */
+/* Two screenshots of the same shape, side by side. */
 .office-shots {
   display: grid;
-  gap: 2rem;
-  max-width: 1100px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
 }
 
-/* A portrait phone screenshot stays narrow instead of filling the page. */
-.shot-phone {
-  max-width: 400px;
-  margin-top: 2rem;
+.office-shots .shot > a {
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+}
+
+/* What I see away from the desk: phone alerts and the terminal. */
+.office-away {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  align-items: center;
+  margin-top: 2.5rem;
 }
 
 .shot > a {
   display: block;
-  border-radius: 18px;
-}
-
-.office-diagram {
-  display: grid;
-  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
-  gap: 2rem 3rem;
-  align-items: start;
-}
-
-/* Grid items default to their content width; the drawing has to shrink with the page. */
-.office-diagram > * {
-  min-width: 0;
+  border-radius: var(--office-radius);
 }
 
 .office-diagram svg {
-  display: block;
   width: 100%;
-  max-width: 460px;
   height: auto;
+}
+
+/* Laptops get the wide drawing, phones and tablets the tall one. */
+.office-diagram .diagram-wide {
+  display: block;
+}
+
+.office-diagram .diagram-tall {
+  display: none;
+  max-width: 480px;
+  margin-inline: auto;
 }
 
 .diagram-box rect {
@@ -284,13 +381,18 @@
 
 .diagram-title {
   fill: var(--ink);
-  font: 650 14px var(--text);
+  font: 650 15px var(--text);
 }
 
 .diagram-text,
 .diagram-label {
   fill: var(--muted);
-  font: 13px var(--text);
+  font: 14px var(--text);
+}
+
+.diagram-tall .diagram-text,
+.diagram-tall .diagram-label {
+  font-size: 13px;
 }
 
 .diagram-side {
@@ -309,7 +411,7 @@
 
 .diagram-zone-title {
   fill: var(--ink);
-  font: 700 14px var(--display);
+  font: 700 15px var(--display);
 }
 
 .diagram-fence {
@@ -340,45 +442,74 @@
 }
 
 .office-diagram p {
-  max-width: 60ch;
+  max-width: 72ch;
+  margin-top: 1.25rem;
   color: var(--muted);
 }
 
-.office-diagram ul {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
+.office-details {
+  margin-top: 0.75rem;
+}
+
+.office-details summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.office-details summary::before {
+  content: '+';
+  width: 1ch;
+  font-size: 1.25rem;
+}
+
+.office-details[open] summary::before {
+  content: '−';
+}
+
+.office-details ul {
+  max-width: 78ch;
+  margin: 0.5rem 0 0;
   padding-left: 1.1rem;
   color: var(--muted);
+}
+
+.office-details li + li {
+  margin-top: 0.6rem;
 }
 
 .office-wrong {
   display: grid;
-  gap: 0.6rem;
-  max-width: 72ch;
+  gap: 0.75rem;
+  max-width: 60ch;
   margin: 0;
   padding-left: 1.1rem;
 }
 
-.office-setup {
+.office-setup-head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 3rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.5rem 3rem;
+  align-items: end;
+  margin-bottom: 1.75rem;
 }
 
-.office-intro {
-  margin-top: 1.1rem;
-  color: var(--muted);
+.office-setup-head .head {
+  margin-bottom: 0;
 }
 
 .office-server {
-  margin-top: 1.5rem;
-  padding: 1.25rem;
+  padding: 1.25rem 1.4rem;
   border: 1px solid light-dark(transparent, #2b3f66);
-  border-radius: 18px;
+  border-radius: var(--office-radius);
   background: light-dark(var(--deep), #142241);
   color: #b7c6e4;
-  font-size: 0.95rem;
+  font-size: var(--office-small);
 }
 
 .office-server .kind {
@@ -386,21 +517,24 @@
   color: #8ff5dd;
 }
 
-.office-setup ol {
-  display: grid;
-  gap: 0.75rem;
+/* One list in two columns. It reads down the first column, then the second. */
+.office-setup {
   margin: 0;
-  padding: 0;
+  padding: 0.5rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--office-radius);
+  background: var(--paper);
+  columns: 2;
+  column-gap: 3rem;
+  column-rule: 1px solid var(--line);
   list-style: none;
 }
 
 .office-setup li {
   display: flex;
   gap: 1rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--paper);
+  padding-block: 1rem;
+  break-inside: avoid;
 }
 
 .office-setup li > b {
@@ -411,27 +545,35 @@
   height: 2rem;
   border-radius: 10px;
   background: var(--wash);
-  font-size: 0.95rem;
+  font-size: var(--office-small);
 }
 
 .office-setup h3 {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
 }
 
 .office-setup li p {
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--office-small);
+  line-height: 1.6;
+}
+
+.office-outcome {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 3rem;
+  margin-top: clamp(2.75rem, 5vw, 4.5rem);
 }
 
 .office-results-title {
-  margin: clamp(3rem, 6vw, 4.5rem) 0 1.25rem;
+  margin-bottom: 1.25rem;
   font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2rem);
 }
 
 .office-results {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -442,30 +584,106 @@
   gap: 0.35rem;
   padding: 1.35rem;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: var(--office-radius);
   background: var(--paper);
 }
 
 .office-results dd {
-  font: 700 clamp(1.8rem, 1.4rem + 1vw, 2.35rem) / 1.1 var(--display);
+  font: 700 clamp(1.3rem, 0.35rem + 1.6vw, 1.75rem) / 1.15 var(--display);
   letter-spacing: -0.03em;
 }
 
 .office-results dt {
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: var(--office-small);
+  line-height: 1.5;
 }
 
 .office-end {
   margin-top: 2.5rem;
 }
 
-@media (width <= 1020px) {
-  .office-hero,
-  .office-summary > .wrap,
-  .office-setup,
-  .office-diagram {
+@media (width <= 1200px) {
+  .office-hero {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .office-hero .lead {
+    max-width: 60ch;
+  }
+
+  /* The steps turn into a list down the page: number, name, then what happens. */
+  .office-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .office-steps li {
+    display: grid;
+    grid-template-columns: 2.25rem 8rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding-bottom: 1.1rem;
+  }
+
+  .office-steps li:last-child {
+    padding-bottom: 0;
+  }
+
+  .office-steps li:not(:last-child)::before {
+    inset: 2.25rem auto 0 calc(1.125rem - 1px);
+    width: 2px;
+    height: auto;
+  }
+
+  .office-steps i {
+    margin: 0;
+  }
+
+  .office-steps b,
+  .office-steps span {
+    margin: 0;
+    padding-top: 0.4rem;
+  }
+
+  /* The phone screenshot keeps its caption beside it, so the row has no empty half. */
+  .office-away {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .office-away .shot {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+  }
+}
+
+@media (width <= 999px) {
+  .office-diagram .diagram-wide {
+    display: none;
+  }
+
+  .office-diagram .diagram-tall {
+    display: block;
+  }
+
+  .office-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .office-summary > .wrap,
+  .office-shots,
+  .office-setup-head,
+  .office-outcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .office-outcome {
+    gap: 2.75rem;
+  }
+
+  .office-wrong {
+    max-width: 72ch;
   }
 }
 
@@ -505,5 +723,108 @@
 
   .office-table tbody td:last-child {
     grid-column: 1 / -1;
+  }
+
+  .office-setup {
+    columns: 1;
+  }
+
+  .office-setup li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (width <= 600px) {
+  .office-steps li {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+
+  .office-steps span {
+    grid-column: 2;
+    padding-top: 0.15rem;
+  }
+
+  /* One panel with dividers, like the roles, instead of six boxes. */
+  .office-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--office-radius);
+    background: var(--paper);
+  }
+
+  .office-cards.dry-run {
+    border: 1.5px dashed color-mix(in srgb, var(--muted) 60%, var(--line));
+    background: none;
+  }
+
+  .office-cards article,
+  .office-cards.dry-run article {
+    padding: 1.1rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .office-cards article + article,
+  .office-cards.dry-run article + article {
+    border-top: 1px solid var(--line);
+  }
+
+  /* A whole dashboard is unreadable at this width, so show its main figures. The link opens it all. */
+  .office-shots .shot > a {
+    aspect-ratio: 1;
+    border: 1px solid var(--line);
+  }
+
+  .office-shots .shot img {
+    width: 235%;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .shot-today img {
+    margin-left: -43%;
+  }
+
+  .shot-server img {
+    margin-left: -52%;
+  }
+
+  .office-away .shot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* A little wider than the text, so the words in the drawing stay readable. */
+  .office-diagram .diagram-tall {
+    width: min(100% + 1rem, 480px);
+    margin-inline: max(-0.5rem, (100% - 480px) / 2);
+  }
+
+  .office-setup {
+    padding-inline: 1.1rem;
+  }
+
+  .office-results {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-inline: 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--office-radius);
+    background: var(--paper);
+  }
+
+  .office-results div {
+    padding: 0.9rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .office-results div + div {
+    border-top: 1px solid var(--line);
   }
 }

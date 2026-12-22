@@ -8,7 +8,7 @@ export interface Screenshot {
   caption: string;
   width: number;
   height: number;
-  /** Extra class on the figure, for example to keep a portrait phone screenshot narrow. */
+  /** Extra class on the figure, for example to crop it on a phone. */
   className?: string;
 }
 export const screenshots = {
@@ -19,6 +19,7 @@ export const screenshots = {
       'Today view on December 16: what merged, what was wasted and the cost per merged pull request. One of the three merged pull requests reported no cost, so the $1.02 figure counts only two. “No card” means the job started from a written note. “Dry run” is the default for jobs I start by hand, and a schedule starts real jobs every 5 minutes.',
     width: 2586,
     height: 1600,
+    className: 'shot-today',
   },
   server: {
     src: '/office/ci-desktop.jpg',
@@ -27,6 +28,7 @@ export const screenshots = {
       'CI and server view on December 15: first push pass rate, the product repo’s two runners, nightly checks and server health.',
     width: 1600,
     height: 1000,
+    className: 'shot-server',
   },
   alerts: {
     src: '/office/alerts-phone.jpg',
@@ -55,18 +57,18 @@ swap     826 MB used of 8191 MB
 disk     135G used of 193G (71%)
 
 == Workers  (mode: dry run)
-workers  0 of 2      active  0 of 5      queued  1      starts today  40 of 40
+workers  0 of 2   active  0 of 5   queued  1   starts today  40 of 40
 
 cost today (UTC, Claude runs): $5.44`,
   },
   dispatch: {
     command: 'svaha-dispatch list',
     caption: 'svaha-dispatch list from December 15 shows each job with its role and how it ended.',
-    output: `JOB                                     ROLE       STATUS     NOTE
-test-qa-pr-116-listing-drafts-v2        qa-risky   done       report only (pull request 116)
-test-qa-pr-116-listing-drafts           qa-risky   done       report only (pull request 116)
-docs-em-password-auth-contract          em         done       PR merged
-test-qa-pr-105-webhook-v2               qa-risky   done       report only (pull request 105)
-feat-be-e1-listing-drafts               be         cancelled  no changes were made`,
+    output: `JOB                               ROLE       STATUS     NOTE
+test-qa-pr-116-listing-drafts-v2  qa-risky   done       report only (pull request 116)
+test-qa-pr-116-listing-drafts     qa-risky   done       report only (pull request 116)
+docs-em-password-auth-contract    em         done       PR merged
+test-qa-pr-105-webhook-v2         qa-risky   done       report only (pull request 105)
+feat-be-e1-listing-drafts         be         cancelled  no changes were made`,
   },
 } satisfies Record<string, TerminalOutput>;
