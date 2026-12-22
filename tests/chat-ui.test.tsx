@@ -29,7 +29,7 @@ async function setup() {
         status = '';
       const notify = async () => {
         const state = await store.call('read'),
-          next = state.expired ? 'Expired — local archive' : state.online ? 'Connected' : 'Offline';
+          next = state.expired ? 'Expired, local copy' : state.online ? 'Connected' : 'Offline';
         if (next !== status) {
           status = next;
           callbacks.onState({

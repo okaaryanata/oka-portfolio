@@ -11,10 +11,10 @@ const walls = presetWalls(),
 const chatPreview = (
   <div className="chat-preview" aria-hidden="true">
     <span className="own">
-      Can you check the release?<small>10:02 · Read</small>
+      Hello from Demo A<small>10:02 · Read</small>
     </span>
     <span>
-      On it. Logs look clean.<small>10:03</small>
+      Hello from Demo B<small>10:03</small>
     </span>
   </div>
 );
@@ -24,7 +24,7 @@ function SimpleCard({ index }: { index: number }) {
       category: 'Real-time messaging',
       title: 'IM Chat Demo',
       description:
-        'Try two live clients, message actions, typing, and delivery receipts. Go, WebSockets, and SQLite.',
+        'Send, edit and pin messages between two demo accounts, with typing status and delivery receipts. Built with Go, WebSockets and SQLite.',
       href: 'chat-section',
       button: 'Try the chat demo',
       visual: chatPreview,
@@ -35,7 +35,7 @@ function SimpleCard({ index }: { index: number }) {
       description:
         'Draw walls, move the endpoints, and compare BFS and A* by route length and cells explored.',
       href: 'maze-section',
-      button: 'Explore pathfinding',
+      button: 'Try the maze',
       visual: (
         <div className="maze-preview" aria-hidden="true">
           {Array.from({ length: 135 }, (_, i) => (
@@ -59,7 +59,7 @@ function SimpleCard({ index }: { index: number }) {
       category: 'Backtracking',
       title: 'N-Queens Visualizer',
       description:
-        'Watch queens find their place on a 4–8 square board, including every step back from a dead end.',
+        'Watch a solver place queens on boards from 4×4 to 8×8, and step back when it hits a dead end.',
       href: 'queens-section',
       button: 'Try N-Queens',
       visual: (
@@ -73,10 +73,10 @@ function SimpleCard({ index }: { index: number }) {
       ),
     },
     {
-      category: 'Concurrency concept',
+      category: 'Concurrency',
       title: 'Booking Conflict Simulator',
       description:
-        'Race two requests for a single slot. A browser simulation of a first-claim booking rule.',
+        'Two customers ask for the same slot and the first request gets it. It’s a simulation in your browser.',
       href: 'booking-section',
       button: 'Run the booking demo',
       visual: (
@@ -179,7 +179,7 @@ function CatCard() {
       size="half"
       category="Just for fun"
       title="Cat GIFs"
-      description="Enjoy a random cat GIF from CATAAS, or open the full GIF viewer."
+      description="Loads a random cat GIF from CATAAS."
       visual={
         <img
           src={cat.src}
@@ -222,7 +222,7 @@ function MarketplaceCard() {
       category="Service marketplace"
       title="Kaarya"
       badge="Coming soon"
-      description="A marketplace for booking trusted local services in Bali, from spa and beauty treatments to classes and experiences."
+      description="A marketplace I’m building for booking local services in Bali: spa, beauty, classes and experiences."
       visual={
         <div className="marketplace-preview" aria-hidden="true">
           <img src="/kaarya-preview.jpg" alt="" />
@@ -287,7 +287,10 @@ export function SelectedWork() {
     <section className="wrap block" id="work" aria-labelledby="work-heading">
       <div className="head">
         <h2 id="work-heading">Selected work</h2>
-        <p>Two projects you can open and use, and the server setup I use to build them.</p>
+        <p>
+          A chat demo you can try, a marketplace I’m building, and the server that runs my coding
+          agents.
+        </p>
       </div>
       <div className="features">
         <AgentOfficeCard />
@@ -303,7 +306,7 @@ export function MoreProjects() {
       <div className="head">
         <h2 id="projects-heading">More projects</h2>
         <p>
-          Small problems with visible solutions. <a href="projects.html">See all demos</a>
+          Small demos you can try in the browser. <a href="projects.html">See all demos</a>
         </p>
       </div>
       <div className="card-grid">
