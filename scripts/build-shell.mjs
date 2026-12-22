@@ -7,7 +7,8 @@ async function files(directory = '', result = []) {
     if (name === '404.html') continue;
     if (item.isDirectory()) await files(name + '/', result);
     else if (
-      (/\.(html|mjs|js|css|wasm|png|gif|woff2)$/.test(name) || /^office\/.+\.jpg$/.test(name)) &&
+      (/\.(html|mjs|js|css|wasm|png|svg|ico|gif|woff2)$/.test(name) ||
+        /^office\/.+\.jpg$/.test(name)) &&
       name !== 'sw.js'
     )
       result.push(name);

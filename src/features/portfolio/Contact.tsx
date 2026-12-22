@@ -17,7 +17,7 @@ export function Contact() {
     <section className="wrap" id="contact" aria-labelledby="contact-heading">
       <div className="contact">
         <div>
-          <h2 id="contact-heading">Let’s talk</h2>
+          <h2 id="contact-heading">Contact</h2>
           <p>I’m open to software engineering roles and freelance projects.</p>
         </div>
         <div>

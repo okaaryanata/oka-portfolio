@@ -148,13 +148,13 @@ export function ChatDemo({
           {error ||
             (loading
               ? 'Opening your locally saved conversations…'
-              : 'Messages save locally first. Each account synchronizes independently when online.')}
+              : 'Messages are saved on this device first, then sync when the account is online.')}
         </p>
       </div>
       <p className="note">
-        These pre-registered identities share an isolated demo room. Each account has its own local
-        database. Server rooms expire after 24 inactive hours; local history stays until you clear
-        it. Use demo messages only.
+        Demo A and Demo B share a private demo room, and each has its own local database. The room
+        on the server expires after 24 hours without activity. Your local history stays until you
+        clear it. Please send test messages only.
       </p>
       {room && (
         <div className="chat-clients">

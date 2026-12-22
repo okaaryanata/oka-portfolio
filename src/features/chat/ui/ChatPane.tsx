@@ -277,7 +277,7 @@ export function ChatPane({
       </div>
       <p className="chat-local-status" role="status">
         {state?.expired
-          ? 'Local archive — server room expired. Queued work is retained.'
+          ? 'The server room expired. This is your local copy, with any unsent changes.'
           : pending
             ? `${pending} ${pending === 1 ? 'change' : 'changes'} waiting to sync`
             : 'Saved on this device'}

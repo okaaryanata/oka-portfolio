@@ -6,6 +6,7 @@ import type { DemoId } from './demoLinks';
 import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from './icons';
 import { homeSections, useSectionTab } from './useSectionTab';
 import type { SectionTabs } from './useSectionTab';
+import { Logo } from './Logo';
 const homeLinks = [
   ['work', 'Work'],
   ['experience', 'Experience'],
@@ -119,9 +120,7 @@ export function Layout({
       <header ref={header} className={demo ? 'top demo-top' : open ? 'top open' : 'top'}>
         <div className="wrap bar">
           <a className="brand" href={away ? 'index.html' : '#main'}>
-            <span className="mark">
-              <img src="/favicon.png?v=2" alt="" width="32" height="32" />
-            </span>
+            <Logo />
             Oka Aryanata
           </a>
           <nav

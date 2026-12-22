@@ -188,7 +188,7 @@ test('the home page shows the agent office case study and all seven projects at 
   ]);
   for (const [name, target] of [
     ['Try the chat demo', 'chat-section'],
-    ['Explore pathfinding', 'maze-section'],
+    ['Try the maze', 'maze-section'],
     ['Try N-Queens', 'queens-section'],
     ['Run the booking demo', 'booking-section'],
     ['Open full solver', 'sudoku-section'],
@@ -336,7 +336,7 @@ test('changing demo moves focus to its heading, but opening the page does not', 
   render(<Projects />);
   expect(document.body).toHaveFocus();
   go('#booking-section');
-  expect(screen.getByRole('heading', { name: 'One slot. Two requests.' })).toHaveFocus();
+  expect(screen.getByRole('heading', { name: 'Booking conflict' })).toHaveFocus();
 });
 const shownDemos = () =>
   [...document.querySelectorAll<HTMLElement>('main section.demo:not([hidden])')].map((s) => s.id);

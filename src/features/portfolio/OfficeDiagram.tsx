@@ -65,7 +65,7 @@ function OfficeWide() {
       {/* Drawn after the server box so its fill doesn't hide the lines. */}
       <Arrow head={head} d="M221 24 H958" />
       <Label x={470} y={16}>
-        reviews, merges after my yes
+        reviews, merges once I approve
       </Label>
       <Arrow head={head} d="M221 46 H729 V118" />
       <Label x={470} y={40}>
@@ -144,7 +144,7 @@ function OfficeTall() {
         reviews, merges
       </Label>
       <Label x={391} y={98} end>
-        after my yes
+        once I approve
       </Label>
       <rect className="diagram-zone" x={22} y={216} width={370} height={532} rx={16} />
       <text className="diagram-zone-title" x={34} y={237}>
@@ -215,7 +215,7 @@ export function OfficeDiagram() {
             </li>
             <li>
               A Claude lead session runs in Claude Duet, not on the server. It writes Trello cards,
-              sends jobs to the queue and reviews pull requests. It merges after I say yes.
+              sends jobs to the queue and reviews pull requests. It merges once I approve.
             </li>
             <li>
               The dispatcher runs every 5 minutes. It starts at most 2 agents at once and 40 new

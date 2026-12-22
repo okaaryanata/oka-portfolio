@@ -65,13 +65,16 @@ const steps = [
     'The same checks as CI run. If they fail, the agent gets one try to fix it. Nothing is pushed until they pass.',
   ],
   ['Pull request', 'GitHub CI runs. A second agent reviews risky changes.'],
-  ['Merge', 'Squash merge after CI, a review and my yes. The code workers can’t merge or deploy.'],
+  [
+    'Merge',
+    'Squash merge after CI, a review and my approval. The code workers can’t merge or deploy.',
+  ],
 ] as const;
 const roles = [
   [
     'Lead',
     'Claude',
-    'Turns my plans into cards, briefs the other agents, checks the queue, reviews pull requests, and merges after I say yes',
+    'Turns my plans into cards, briefs the other agents, checks the queue, reviews pull requests, and merges once I approve',
   ],
   [
     'Spec and design',
@@ -132,7 +135,7 @@ const limits = [
   ],
   [
     'No public ports',
-    'The server has no public ports, and I connect over a private network. It has no production access, and I deploy to production by hand.',
+    'The server has no public ports, and I connect over a private network. It has no production access.',
   ],
   [
     'Limits in one file',
@@ -254,8 +257,8 @@ export function OfficeHero() {
             <p className="kind">Result</p>
             <p>
               The agents work while I’m away from the laptop. In the week to December 22, 109 pull
-              requests went through CI and 96 passed on the first push. Nothing reaches main without
-              a pull request, green CI, a review and my yes. I deploy to production by hand.
+              requests in the product repo went through CI and 96 passed on the first push. Nothing
+              reaches main without a pull request, green CI, a review and my approval.
             </p>
           </div>
         </div>
@@ -319,16 +322,12 @@ export function OfficeAutopilot() {
         <h2 id="autopilot-heading">Autopilot, still in dry run</h2>
         <p>
           The dispatcher runs the queue, but someone still has to fill it, read the results and
-          chase failures. Autopilot is my next step for that. I added it on December 22. It’s still
-          in dry run: it reads everything and logs what it would do. It hasn’t queued a card or
-          merged a pull request yet.
+          follow up on failures. I added autopilot on December 22 to do that. For now it only logs
+          what it would do. It hasn’t queued a card or merged a pull request yet.
         </p>
       </div>
       <Cards items={autopilot} dryRun />
-      <p className="office-note">
-        I’ll turn it on when I’m happy with what it logs, and I’ll watch the first real merge
-        myself.
-      </p>
+      <p className="office-note">I’ll turn it on when I’m happy with what it logs.</p>
     </section>
   );
 }
@@ -344,9 +343,9 @@ export function OfficeLimits() {
       </div>
       <Cards items={limits} />
       <p className="office-note">
-        The agents also have a list of blocked commands. It stops common mistakes, but I don’t count
-        on it. The separate user, branch protection, CI and the review before merge are what
-        actually stop a bad change.
+        The agents also have a list of blocked commands. It catches common mistakes, but I don’t
+        rely on it. The separate user, branch protection, CI and the review before merge are there
+        to stop a bad change.
       </p>
     </section>
   );

@@ -126,7 +126,7 @@ export class SyncEngine {
     if (this.closed) return;
     if (local.expired) {
       this.disconnect();
-      this.status('Expired — local archive');
+      this.status('Expired, local copy');
       return;
     }
     if (!local.online) {
@@ -208,7 +208,7 @@ export class SyncEngine {
       if (this.closed || epoch !== this.connectEpoch) return;
       if (error instanceof APIError && error.status === 401) {
         await this.store.call('update', { expired: true, online: false });
-        this.status('Expired — local archive');
+        this.status('Expired, local copy');
       } else {
         this.connectionFailed(errorMessage(error) || 'Cannot reach the chat server.');
       }

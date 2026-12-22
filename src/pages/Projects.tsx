@@ -23,25 +23,24 @@ const demos: Record<DemoId, { title: string; description: string; Content: Compo
     Content: Queens,
   },
   'booking-section': {
-    title: 'One slot. Two requests.',
+    title: 'Booking conflict',
     description:
       'Two customers want the same 10:00 slot. Change their arrival delays and see which request claims it first.',
     Content: Booking,
   },
   'sudoku-section': {
     title: 'Sudoku Solver',
-    description:
-      'Edit the clues, then let the Go backend solve the puzzle. Empty cells represent unknown digits.',
+    description: 'Edit the clues and the Go backend solves the puzzle. Leave unknown cells empty.',
     Content: () => <Sudoku />,
   },
   'cats-section': {
     title: 'Cat GIFs',
     description:
-      'A fresh GIF from CATAAS, fetched through the Go API. Animation starts only when you ask for it.',
+      'A random GIF from CATAAS, loaded through the Go API. It plays only after you press Load cat GIF.',
     Content: CatViewer,
   },
   'chat-section': {
-    title: 'Two accounts. One conversation.',
+    title: 'IM Chat',
     description:
       'Try both sides of a live conversation. Each pane has a separate account session connected to the Go backend over WebSockets.',
     Content: () => <ChatDemo />,
@@ -86,10 +85,10 @@ export function Projects() {
           <a className="text-link" href="index.html#projects">
             Back to portfolio
           </a>
-          <h1>Small problems. Visible solutions.</h1>
+          <h1>Demos</h1>
           <p>
-            Explore algorithms, solve a Sudoku, browse cat GIFs, or try a live conversation between
-            two accounts.
+            Pathfinding, N-Queens and booking run in your browser. Sudoku, cat GIFs and chat use my
+            Go API.
           </p>
         </div>
         {demoLinks.map(([id], index) => {

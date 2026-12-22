@@ -31,7 +31,7 @@ export function Booking() {
             result = claim(customer);
           setResults((previous) => [
             ...previous,
-            `${customer}: ${result.confirmed ? 'Confirmed' : 'Conflict — already claimed by ' + result.owner}`,
+            `${customer}: ${result.confirmed ? 'Confirmed' : 'Conflict, already claimed by ' + result.owner}`,
           ]);
           if (result.confirmed) setSlot('Confirmed for ' + customer);
           if (++count === 2) setBusy(false);
@@ -84,9 +84,9 @@ export function Booking() {
         ))}
       </ol>
       <p className="note">
-        This is an in-memory browser simulation. JavaScript processes each claim sequentially. A
-        production Go API needs a database transaction and a unique constraint on the resource and
-        fixed time slot to enforce this across API instances. Nothing here creates a real booking.
+        This runs in your browser and makes no real booking. JavaScript handles one claim at a time,
+        so the first one wins. A real Go API with several instances would need a database
+        transaction and a unique constraint on the resource and time slot.
       </p>
     </>
   );

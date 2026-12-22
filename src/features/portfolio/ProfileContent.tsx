@@ -110,8 +110,8 @@ export function Experience() {
         </p>
         <p>
           I’ve managed Kubernetes workloads on AWS and Alibaba Cloud and helped move manual Docker
-          releases to CI/CD. I use metrics and distributed traces to investigate production issues,
-          and I work with teammates on code reviews, mentoring, and breaking down tasks.
+          releases to CI/CD. I use metrics and distributed traces to find production issues. I also
+          review code and mentor teammates.
         </p>
       </div>
       <ol className="timeline">
@@ -125,13 +125,12 @@ export function Experience() {
             <p className="company">PT. Citra International Digital</p>
             <ul>
               <li>
-                Developed and maintained Go services, including REST APIs, gRPC services, WebSocket
-                interfaces, and scheduled jobs.
+                Built and maintained Go services: REST APIs, gRPC, WebSocket interfaces and
+                scheduled jobs.
               </li>
               <li>
-                Collaborated on microservice components for asynchronous and event-driven workflows.
-                Investigated message delivery, read status, and state synchronization across
-                devices.
+                Worked with the team on asynchronous, event-driven microservices. Investigated
+                message delivery, read status and why devices got out of sync.
               </li>
               <li>
                 Helped move releases from manual <code>docker run</code> commands to automated
@@ -139,9 +138,8 @@ export function Experience() {
                 Cloud. <a href="#deployment-case-study">Read the deployment case study</a>.
               </li>
               <li>
-                Implemented monitoring and tracing with Prometheus, Grafana, Jaeger, and
-                OpenTelemetry. Supported engineering quality through linting, code reviews,
-                mentoring, and task breakdown.
+                Set up monitoring and tracing with Prometheus, Grafana, Jaeger and OpenTelemetry.
+                Helped with linting, code reviews, mentoring and task breakdown.
               </li>
             </ul>
           </article>
@@ -157,11 +155,11 @@ export function Experience() {
             <ul>
               <li>
                 Designed and maintained Go services and REST APIs. Built gRPC services for
-                integrations and scheduled background jobs for application workflows.
+                integrations, and scheduled background jobs.
               </li>
               <li>
-                Refactored legacy code and database queries to improve service performance and
-                maintainability.
+                Refactored legacy code and database queries to make the services faster and easier
+                to maintain.
               </li>
               <li>
                 Implemented CI/CD pipelines, monitored service performance, and diagnosed production
@@ -184,8 +182,8 @@ export function Experience() {
                 third-party integrations.
               </li>
               <li>
-                Built background workers and schedulers to automate application tasks. Supported
-                CI/CD, monitoring, and backend troubleshooting.
+                Built background workers and schedulers. Helped with CI/CD, monitoring and backend
+                troubleshooting.
               </li>
             </ul>
           </article>
@@ -199,8 +197,8 @@ export function Experience() {
             <h3>Full Stack Engineer</h3>
             <p className="company">PT. Harmonix Teknologi Peentar</p>
             <ul>
-              <li>Contributed to backend and frontend development for web applications.</li>
-              <li>Collaborated on Java-based projects for Kimia Farma Indonesia.</li>
+              <li>Worked on the backend and frontend of web applications.</li>
+              <li>Worked on Java projects for Kimia Farma Indonesia.</li>
             </ul>
           </article>
         </li>
