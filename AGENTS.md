@@ -11,4 +11,4 @@ This repository is the React + TypeScript frontend. The sibling backend is `../s
 - Check accessible names, keyboard navigation, light/dark themes, narrow layouts, and reduced motion for UI changes.
 - Add meaningful regression tests for changed behavior. Run focused tests while iterating; before completion run `npm run check`. Report any unavailable browser/container checks honestly.
 - Make incremental conventional commits with the existing Git identity. Do not rewrite user changes, invent authors, or push without instruction.
-- Keep context and output focused. Reuse verified findings, batch independent reads, and avoid repeated full suites unless changes or failures justify them. Use one agent unless delegation is explicitly requested. See `docs/ai-workflow.md` for handoff and credit guidance.
+- Keep context and output focused. Reuse verified findings, batch independent reads, and avoid repeated full suites unless changes or failures justify them. Use one agent unless delegation is explicitly requested.
