@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="How I run Claude Code and Codex agents on a small VPS: a Trello queue, separate checkouts, and pull requests I review myself."
+      content="How I run Claude Code and Codex agents on a small VPS: a Trello queue, separate checkouts, checked pull requests, and an autopilot I'm still testing."
     />
     <meta name="color-scheme" content="light dark" />
     <title>AI agent office on a VPS · Oka Aryanata</title>
@@ -14,6 +14,11 @@
       try {
         const theme = localStorage.getItem('oka-theme');
         if (theme) document.documentElement.dataset.theme = theme;
+        // The hero picture moves only on the first page of a visit.
+        if (!sessionStorage.getItem('oka-welcomed')) {
+          document.documentElement.dataset.welcome = '';
+          sessionStorage.setItem('oka-welcomed', 'yes');
+        }
       } catch {}
     </script>
     <script src="/config.js"></script>

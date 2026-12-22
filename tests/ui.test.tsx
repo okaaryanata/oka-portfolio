@@ -1,7 +1,7 @@
 import { test, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { Sudoku } from '../src/features/sudoku/Sudoku';
 import { Queens } from '../src/features/queens/Queens';
 import { Maze } from '../src/features/maze/Maze';
@@ -457,6 +457,7 @@ test('the agent office case study links back to the portfolio and to each of its
   for (const link of nav.querySelectorAll('a'))
     expect(container.querySelector(link.getAttribute('href')!), link.textContent).not.toBeNull();
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
+  expect(nav.querySelectorAll('a')).toHaveLength(5);
   expect(screen.getByRole('table')).toHaveTextContent('Codex');
 });
 test('the case study shows its screenshots, server size and terminal output as text', () => {
@@ -477,45 +478,112 @@ test('the case study shows its screenshots, server size and terminal output as t
       ?.closest('figure'),
   ).toHaveClass('shot-phone');
 });
+const edges = (rect: Element | null) => {
+  const [left, top, width, height] = ['x', 'y', 'width', 'height'].map((name) =>
+    Number(rect?.getAttribute(name)),
+  );
+  return { left, top, right: left + width, bottom: top + height };
+};
 test('the case study draws the setup with a text version and says what still goes wrong', () => {
   render(<Office />);
-  const diagram = screen.getByRole('img', { name: /How the agent office fits together/ });
-  for (const part of [
-    'My Mac',
-    'Dispatcher',
-    'Codex sandbox',
-    'GitHub · protected main',
-    'Google Drive',
-  ])
-    expect(diagram).toHaveTextContent(part);
-  expect(screen.getByText(/The server has no public ports/)).toBeInTheDocument();
-  // The lead session runs in the Claude app, so it sits above the server box, not inside it.
-  const lead = [...diagram.querySelectorAll('.diagram-title')].find(
-    (node) => node.textContent === 'Claude lead session',
-  );
-  const leadTop = Number(lead?.parentElement?.querySelector('rect')?.getAttribute('y'));
-  const serverTop = Number(diagram.querySelector('.diagram-zone')?.getAttribute('y'));
-  expect(leadTop + 68).toBeLessThan(serverTop);
-  // Every arrow is drawn after the server box, so the box's fill can't hide one.
-  const parts = [...diagram.querySelectorAll('.diagram-zone, .diagram-arrow')];
-  expect(parts.indexOf(diagram.querySelector('.diagram-zone')!)).toBeLessThan(
-    parts.findIndex((node) => node.getAttribute('d') === 'M230 78 V152'),
-  );
+  // The styles show one layout at a time, so both have to name every part.
+  const drawings = screen.getAllByRole('group', { name: /How the agent office fits together/ });
+  expect(drawings.map((drawing) => drawing.parentElement?.className)).toEqual([
+    'diagram diagram-wide',
+    'diagram diagram-tall',
+  ]);
+  for (const drawing of drawings) {
+    for (const part of [
+      'My Mac',
+      'Claude lead session',
+      'Dispatcher',
+      'Worker agents',
+      'Codex sandbox',
+      'GitHub · protected main',
+      'Google Drive',
+      'Trello',
+      'Allow-list proxy',
+      'Code map',
+      '4 CI runners',
+      'Rootless Docker',
+      'Status page',
+      'Monitoring',
+      'Backup',
+      'Model APIs',
+      'ntfy',
+    ])
+      expect(drawing).toHaveTextContent(part);
+    // The lead session, my Mac and the outside services aren't on the server.
+    const zone = edges(drawing.querySelector('.diagram-zone'));
+    for (const title of drawing.querySelectorAll('.diagram-title')) {
+      const box = edges(title.parentElement!.querySelector('rect'));
+      const outside =
+        box.right < zone.left ||
+        box.left > zone.right ||
+        box.bottom < zone.top ||
+        box.top > zone.bottom;
+      expect(outside, title.textContent ?? '').toBe(
+        /My Mac|lead session|Trello|GitHub|Model APIs|Google Drive|ntfy/.test(title.textContent),
+      );
+    }
+    // Every arrow is drawn after the server box, so the box's fill can't hide one.
+    const parts = [...drawing.querySelectorAll('.diagram-zone, .diagram-arrow')];
+    const over = parts.slice(parts.indexOf(drawing.querySelector('.diagram-zone')!) + 1);
+    expect(over.length).toBeGreaterThanOrEqual(12);
+  }
+  const productions = screen.getAllByRole('group', { name: /The production server/ });
+  expect(productions).toHaveLength(2);
+  for (const production of productions)
+    for (const part of ['Nginx', 'Web app', 'API, worker', 'Database', 'Cloudflare', 'Resend'])
+      expect(production).toHaveTextContent(part);
+  expect(screen.getByText(/Production is a separate server/)).toBeInTheDocument();
+  const details = screen.getByText('Read the drawing as text').closest('details');
+  expect(details).toHaveTextContent('My Mac reaches the dev server over a private network');
+  expect(details?.querySelectorAll('li')).toHaveLength(7);
   const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
-  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(3);
+  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(4);
   expect(screen.getByRole('table')).toHaveTextContent('Spec and design');
   expect(document.body.textContent).not.toMatch(/I review and (squash-)?merge|I merge/);
+});
+test('the case study says the autopilot is in dry run and draws it as not live', () => {
+  render(<Office />);
+  const section = screen.getByRole('region', { name: 'Autopilot, still in dry run' });
+  expect(section).toHaveTextContent('It hasn’t queued a card or merged a pull request yet.');
+  expect(section.querySelectorAll('article')).toHaveLength(6);
+  expect(section.querySelector('.office-cards')).toHaveClass('dry-run');
+  for (const diagram of screen.getAllByRole('group', {
+    name: /How the agent office fits together/,
+  })) {
+    const boxes = [...diagram.querySelectorAll('.diagram-box.dry-run .diagram-title')];
+    expect(boxes.map((node) => node.textContent)).toEqual(['Autopilot (dry run)']);
+    expect(diagram.querySelectorAll('.diagram-arrow.dry-run')).toHaveLength(3);
+  }
+  const css = readFileSync(resolve(import.meta.dirname, '../src/shared/styles/office.css'), 'utf8');
+  expect(css).toMatch(/\.diagram-box\.dry-run rect \{[^}]*stroke-dasharray/);
+  expect(css).toMatch(/\.diagram-arrow\.dry-run \{[^}]*stroke-dasharray/);
+});
+test('the case study dates its older screenshots and figures', () => {
+  render(<Office />);
+  expect(screen.getByText(/Today view on December 16/)).toBeInTheDocument();
+  expect(screen.getByText(/CI and server view on December 15/)).toBeInTheDocument();
+  expect(screen.getByText(/Phone alerts from ntfy in mid-December/)).toBeInTheDocument();
+  expect(screen.getByText(/svaha-dispatch list from December 15/)).toBeInTheDocument();
+  expect(screen.getByText(/Measured on December 13 and 14/)).toBeInTheDocument();
+  expect(document.body.textContent).not.toMatch(/last 7 days|last week|1 in 7/);
 });
 const screenshotsShown = () => [...document.querySelectorAll('.shot img')];
 test('the case study names no network address or private network', () => {
   const { container } = render(<Office />);
   const alts = [...container.querySelectorAll('[alt]')].map((node) => node.getAttribute('alt'));
-  const diagram = container.querySelector('.office-diagram svg')?.textContent ?? '';
-  expect(diagram.length).toBeGreaterThan(100);
-  const text = [container.textContent, diagram, ...alts].join('\n');
+  const diagrams = [...container.querySelectorAll('.office-diagram svg')].map(
+    (node) => node.textContent ?? '',
+  );
+  expect(diagrams).toHaveLength(4);
+  for (const diagram of diagrams) expect(diagram.length).toBeGreaterThan(100);
+  const text = [container.textContent, ...diagrams, ...alts].join('\n');
   expect(text).not.toMatch(/\b\d{1,3}(\.\d{1,3}){3}\b/);
   expect(text).not.toMatch(
-    /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/home\/|\.ts\.net/i,
+    /tailscale|tailnet|ssh-(rsa|ed25519)|BEGIN [A-Z ]*KEY|\/(home|srv|etc|opt|root)\/|\.ts\.net|localhost|:\d{4,5}\b/i,
   );
 });
 test('the case study header tab follows the section being read', () => {
@@ -525,6 +593,7 @@ test('the case study header tab follows the section being read', () => {
   expect(currentLinks()).toEqual([]);
   for (const [section, tab] of [
     ['how', 'How it works'],
+    ['autopilot', 'Autopilot'],
     ['limits', 'Limits'],
     ['status-page', 'Status page'],
     ['setup', 'VPS setup'],
@@ -536,12 +605,155 @@ test('the case study header tab follows the section being read', () => {
     expect(currentLinks(), section).toEqual([tab]);
   }
 });
-test('the setup drawing can shrink to a phone screen', () => {
-  // jsdom has no layout, so this checks the rules that let the drawing shrink below its own size.
+test('every movement is off with reduced motion, and the timings are shared', () => {
+  const read = (name: string) =>
+    readFileSync(resolve(import.meta.dirname, '../src/shared/styles', name), 'utf8');
+  for (const name of ['base.css', 'office.css']) {
+    // Keep only what applies outside "no-preference" blocks: no keyframes or page changes there.
+    let rest = read(name);
+    for (;;) {
+      const start = rest.indexOf('@media (prefers-reduced-motion: no-preference)');
+      if (start < 0) break;
+      let depth = 0,
+        end = rest.indexOf('{', start);
+      do {
+        if (rest[end] === '{') depth += 1;
+        if (rest[end] === '}') depth -= 1;
+        end += 1;
+      } while (depth);
+      rest = rest.slice(0, start) + rest.slice(end);
+    }
+    expect(rest).not.toMatch(/@keyframes|@view-transition|animation: (?!none)|details-content/);
+    // Colour changes and presses may stay, and the reduced-motion rule turns them off.
+    for (const [rule] of rest.matchAll(/transition:[^;]+;/g))
+      if (!rule.includes('none')) expect(rule).not.toMatch(/\d+m?s\b/);
+  }
+  expect(read('base.css')).toMatch(
+    /prefers-reduced-motion: reduce\) \{[^}]*transition: none !important;\s*animation: none !important;/,
+  );
+});
+test('the theme switch fades where the browser can, and not with reduced motion', () => {
+  document.documentElement.dataset.theme = 'light';
+  const start = vi.fn((apply: () => void) => apply());
+  Object.defineProperty(document, 'startViewTransition', { value: start, configurable: true });
+  const media = vi.spyOn(window, 'matchMedia');
+  try {
+    render(<Layout>Content</Layout>);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+    expect(start).toHaveBeenCalledOnce();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    media.mockImplementation((query) => ({ matches: true, media: query }) as MediaQueryList);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+    expect(start).toHaveBeenCalledOnce();
+    expect(document.documentElement.dataset.theme).toBe('light');
+  } finally {
+    media.mockRestore();
+    Reflect.deleteProperty(document, 'startViewTransition');
+  }
+});
+test('each box in the drawings explains itself on hover, tap and keyboard focus', () => {
+  render(<Office />);
+  for (const drawing of [
+    ...screen.getAllByRole('group', { name: /How the agent office fits together/ }),
+    ...screen.getAllByRole('group', { name: /The production server/ }),
+  ]) {
+    const boxes = within(drawing).getAllByRole('button');
+    // Tab stops once in a drawing, and the arrow keys move between its boxes.
+    expect(boxes.filter((box) => box.getAttribute('tabindex') === '0')).toHaveLength(1);
+    const notes = boxes.map((box) => {
+      fireEvent.click(box);
+      const note = screen.getByRole('tooltip');
+      expect(box).toHaveAttribute('aria-describedby', note.id);
+      return note.textContent;
+    });
+    for (const note of notes) expect(note?.length).toBeGreaterThan(10);
+    expect(new Set(notes).size).toBe(boxes.length);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  }
+  const [drawing] = screen.getAllByRole('group', { name: /How the agent office fits together/ });
+  const box = within(drawing).getByRole('button', { name: 'Dispatcher' });
+  // A finger opens the note with one tap and closes it with the next, or with a tap elsewhere.
+  const tap = (target: Element) => {
+    fireEvent.pointerDown(target, { pointerType: 'touch' });
+    fireEvent.click(target);
+  };
+  tap(box);
+  expect(screen.getByRole('tooltip')).toHaveTextContent('at most 2 agents at once');
+  tap(box);
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  tap(box);
+  fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+  expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  act(() => box.focus());
+  expect(screen.getByRole('tooltip')).toHaveTextContent('Runs every 5 minutes');
+  fireEvent.keyDown(box, { key: 'ArrowRight' });
+  expect(document.activeElement).not.toBe(box);
+  expect(document.activeElement).toHaveClass('diagram-box', 'open');
+});
+test('each piece below the screen comes in once when it is seen, and never waits with reduced motion', () => {
+  type Entry = { target: Element; boundingClientRect: DOMRect; intersectionRect: DOMRect };
+  const watched = new Set<Element>();
+  const original = IntersectionObserver;
+  let show: (target: Element, top: number, visible: number) => void = () => {};
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: (entries: Entry[]) => void) {
+        show = (target, top, visible) => {
+          const box = { top, height: 300 } as DOMRect;
+          const seen = { height: visible } as DOMRect;
+          callback([{ target, boundingClientRect: box, intersectionRect: seen }]);
+        };
+      }
+      observe = (target: Element) => watched.add(target);
+      unobserve = (target: Element) => watched.delete(target);
+      disconnect = () => {};
+    },
+  );
+  const media = vi.spyOn(window, 'matchMedia');
+  try {
+    const first = render(<Office />);
+    const [near, far] = document.querySelectorAll('.office-steps > li');
+    expect(watched).toContain(near);
+    show(near, 200, 300);
+    expect(near).not.toHaveAttribute('data-arrive');
+    expect(watched).not.toContain(near);
+    show(far, 900, 0);
+    expect(far).toHaveAttribute('data-arrive', 'waiting');
+    // A sliver at the bottom of the screen is too little to notice.
+    show(far, 780, 20);
+    expect(far).toHaveAttribute('data-arrive', 'waiting');
+    show(far, 700, 100);
+    expect(far).toHaveAttribute('data-arrive', 'now');
+    expect(watched).not.toContain(far);
+    fireEvent.animationEnd(far);
+    expect(far).not.toHaveAttribute('data-arrive');
+    first.unmount();
+    watched.clear();
+    media.mockImplementation((query) => ({ matches: true, media: query }) as MediaQueryList);
+    render(<Office />);
+    expect(watched.size).toBe(0);
+  } finally {
+    media.mockRestore();
+    vi.stubGlobal('IntersectionObserver', original);
+  }
+});
+test('each drawing can shrink to the screen and draws its own arrowheads', () => {
+  const { container } = render(<Office />);
+  // A hidden drawing can't lend its arrowhead, so each one has to define what it uses.
+  for (const drawing of container.querySelectorAll('.office-diagram svg')) {
+    const id = drawing.querySelector('marker')?.id;
+    for (const arrow of drawing.querySelectorAll('.diagram-arrow'))
+      expect(arrow).toHaveAttribute('marker-end', `url(#${id})`);
+  }
+  const ids = [...container.querySelectorAll('[id]')].map((node) => node.id);
+  expect(new Set(ids).size).toBe(ids.length);
+  // jsdom has no layout, so this checks the rules that shrink the drawing and swap the layouts.
   const css = readFileSync(resolve(import.meta.dirname, '../src/shared/styles/office.css'), 'utf8');
-  const columns = [...css.matchAll(/\.office-diagram \{[^}]*grid-template-columns: ([^;]+);/g)];
-  expect(columns.length).toBeGreaterThan(1);
-  for (const [, value] of columns) expect(value).toMatch(/^minmax\(0, /);
-  expect(css).toMatch(/\.office-diagram > \* \{\s*min-width: 0;/);
   expect(css).toMatch(/\.office-diagram svg \{[^}]*width: 100%;[^}]*height: auto;/);
+  expect(css).toMatch(/\.diagram-tall \{\s*display: none;/);
+  expect(css).toMatch(
+    /@media \(width <= 999px\) \{\s*\.office-diagram \.diagram-wide \{\s*display: none;/,
+  );
 });

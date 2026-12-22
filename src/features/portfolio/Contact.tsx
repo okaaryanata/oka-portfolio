@@ -25,7 +25,7 @@ export function Contact() {
             <a href="mailto:okaaryanata@gmail.com">okaaryanata@gmail.com</a>
             <button
               type="button"
-              className="copy-email"
+              className={copied ? 'copy-email copied' : 'copy-email'}
               aria-label={copied ? 'Email copied. Copy again' : 'Copy email address'}
               title="Copy email address"
               onClick={() => void copy()}

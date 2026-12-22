@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
 import { Layout } from '../shared/ui/Layout';
+import { useArrival } from '../shared/ui/useArrival';
 import type { Subpage } from '../shared/ui/Layout';
 import {
+  OfficeAutopilot,
   OfficeFlow,
   OfficeHero,
   OfficeLimits,
@@ -12,12 +14,14 @@ const subpage: Subpage = {
   label: 'Case study sections',
   links: [
     ['how', 'How it works'],
+    ['autopilot', 'Autopilot'],
     ['limits', 'Limits'],
     ['status-page', 'Status page'],
     ['setup', 'VPS setup'],
   ],
   sections: [
     ['how', 'how'],
+    ['autopilot', 'autopilot'],
     ['limits', 'limits'],
     ['status-page', 'status-page'],
     ['setup', 'setup'],
@@ -31,11 +35,13 @@ export function Office() {
     if (location.hash && window.scrollY === 0)
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
   }, []);
+  useArrival();
   return (
     <Layout subpage={subpage}>
       <main id="main" className="office">
         <OfficeHero />
         <OfficeFlow />
+        <OfficeAutopilot />
         <OfficeLimits />
         <OfficeStatusPage />
         <OfficeSetup />

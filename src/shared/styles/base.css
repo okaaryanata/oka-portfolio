@@ -30,6 +30,15 @@
   --shadow: 0 24px 48px -28px light-dark(rgb(18 34 61 / 33%), rgb(0 0 0 / 75%));
   --display: bricolage, system-ui, sans-serif;
   --text: instrument, system-ui, sans-serif;
+
+  /* Motion shows what changed, or welcomes you once. These follow Kaarya's motion rules. */
+  --t-press: 120ms;
+  --t-spring: 260ms;
+  --t-in: 200ms;
+  --t-out: 140ms;
+  --gap: 50ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 
 :root[data-theme='light'] {
@@ -202,6 +211,41 @@ main:focus {
   gap: 0.25rem;
 }
 
+/* One pill slides from tab to tab as you scroll into a new section. Without it, or in the phone
+   menu, each tab colours its own background. */
+@media (width > 880px) {
+  .top nav[data-pill] {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .top nav[data-pill]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--pill-width);
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    opacity: 0;
+    translate: var(--pill-left) 0;
+    transition: opacity var(--t-press) var(--ease);
+  }
+
+  .top nav[data-pill='on']::before,
+  .top nav[data-pill='slide']::before {
+    opacity: 1;
+  }
+
+  .top nav[data-pill='slide']::before {
+    transition:
+      translate var(--t-spring) var(--ease),
+      width var(--t-spring) var(--ease);
+  }
+}
+
 .top nav a {
   display: flex;
   align-items: center;
@@ -214,8 +258,8 @@ main:focus {
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 0.18s,
-    color 0.18s;
+    background-color var(--t-press) var(--ease),
+    color var(--t-press) var(--ease);
 }
 
 .top nav a:hover {
@@ -226,6 +270,12 @@ main:focus {
 .top nav a[aria-current] {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+@media (width > 880px) {
+  .top nav[data-pill] a[aria-current] {
+    background: none;
+  }
 }
 
 .tools {
@@ -272,9 +322,9 @@ main:focus {
   font: 600 0.95rem var(--text);
   text-decoration: none;
   transition:
-    border-color 0.18s,
-    box-shadow 0.18s,
-    transform 0.18s;
+    border-color var(--t-press) var(--ease),
+    box-shadow var(--t-press) var(--ease),
+    scale var(--press-time, var(--t-spring)) var(--press-ease, var(--spring));
 }
 
 .button:hover:not(:disabled) {
@@ -282,8 +332,21 @@ main:focus {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
-.button:active:not(:disabled) {
-  transform: translateY(1px);
+/* Pressed controls shrink a little, then spring back when you let go. */
+.round,
+.copy-email,
+.trace figcaption button {
+  transition: scale var(--press-time, var(--t-spring)) var(--press-ease, var(--spring));
+}
+
+.button:active:not(:disabled),
+.round:active,
+.copy-email:active,
+.trace figcaption button:active {
+  --press-time: var(--t-press);
+  --press-ease: var(--ease);
+
+  scale: 0.96;
 }
 
 .button.primary {
@@ -394,8 +457,8 @@ main:focus {
   font-size: 0.98rem;
   line-height: 1.4;
   transition:
-    opacity 0.35s,
-    transform 0.35s;
+    opacity var(--t-in) var(--ease),
+    transform var(--t-in) var(--ease);
 }
 
 .bubble.out {
@@ -451,8 +514,8 @@ main:focus {
   border-radius: 50%;
   background: var(--deep);
   transition:
-    background-color 0.25s,
-    border-color 0.25s;
+    background-color var(--t-press) var(--ease),
+    border-color var(--t-press) var(--ease);
 }
 
 .trace li:not(:last-child)::after {
@@ -636,9 +699,9 @@ main:focus {
   border-radius: 24px;
   background: var(--paper);
   transition:
-    border-color 0.2s,
-    box-shadow 0.2s,
-    transform 0.2s;
+    border-color var(--t-in) var(--ease),
+    box-shadow var(--t-in) var(--ease),
+    transform var(--t-in) var(--ease);
 }
 
 .card:hover,
@@ -1448,6 +1511,10 @@ footer a {
     flex: 1 1 100%;
   }
 
+  .hero .actions .button:active {
+    scale: 0.97;
+  }
+
   .trace {
     padding: 1rem;
     border-radius: 26px;
@@ -1470,9 +1537,159 @@ footer a {
   }
 }
 
+/* All movement beyond a colour change lives here, so reduced motion shows everything at once. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  /* The first page of a visit: the picture arrives, and the text is there from the start. */
+  :root[data-welcome] .trace > *,
+  :root[data-welcome] .office-hero .terminal {
+    animation: arrive 500ms var(--ease) backwards;
+  }
+
+  :root[data-welcome] .trace > :nth-child(2) {
+    animation-delay: var(--gap);
+  }
+
+  :root[data-welcome] .trace > :nth-child(3) {
+    animation-delay: calc(var(--gap) * 2);
+  }
+
+  :root[data-welcome] .trace > :nth-child(4) {
+    animation-delay: calc(var(--gap) * 3);
+  }
+
+  /* Each piece comes into place once, the first time you scroll to it (useArrival). */
+  @media screen {
+    [data-arrive='waiting'] {
+      opacity: 0;
+      translate: 0 28px;
+    }
+
+    [data-arrive='now'] {
+      animation: settle 600ms var(--ease) backwards;
+      animation-delay: calc(80ms * var(--turn, 0));
+    }
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      translate: 0 28px;
+    }
+  }
+
+  .trace li.done i,
+  .copy-email.copied .icon,
+  .sudoku-preview .filled {
+    animation: pop var(--t-spring) var(--spring);
+  }
+
+  /* From one page to the next, the office card's picture grows into the case study's terminal.
+     Browsers without view transitions change page as usual. */
+  @view-transition {
+    navigation: auto;
+    types: page;
+  }
+
+  :root:active-view-transition-type(page) .top {
+    view-transition-name: site-header;
+  }
+
+  /* On a phone the terminal starts below the screen, so the pages only fade there. */
+  @media (width > 760px) {
+    :root:active-view-transition-type(page) .visual-agent-office,
+    :root:active-view-transition-type(page) .office-hero .terminal {
+      view-transition-name: office-picture;
+    }
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-new(*) {
+    animation-duration: var(--t-in);
+    animation-timing-function: var(--ease);
+  }
+
+  ::view-transition-old(*) {
+    animation-duration: var(--t-out);
+    animation-timing-function: var(--ease);
+  }
+
+  ::view-transition-group(office-picture) {
+    animation-duration: 300ms;
+  }
+
+  ::view-transition-image-pair(office-picture) {
+    overflow: clip;
+    border-radius: 18px;
+  }
+
+  ::view-transition-old(office-picture),
+  ::view-transition-new(office-picture) {
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+}
+
+/* The phone menu grows from the button's side and leaves faster than it came. */
+@media (prefers-reduced-motion: no-preference) and (width <= 880px) {
+  .top:not(.demo-top) nav {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+    transform-origin: top right;
+    transition:
+      opacity var(--t-out) var(--ease),
+      transform var(--t-out) var(--ease),
+      display var(--t-out) allow-discrete;
+  }
+
+  .top.open:not(.demo-top) nav {
+    opacity: 1;
+    transform: none;
+    transition-duration: var(--t-in);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+    }
+  }
+
+  .top.open nav a {
+    animation: arrive var(--t-in) var(--ease) backwards;
+    animation-delay: calc(var(--gap) * var(--turn, 0));
+  }
+
+  .top.open nav a:nth-child(2) {
+    --turn: 1;
+  }
+
+  .top.open nav a:nth-child(3) {
+    --turn: 2;
+  }
+
+  .top.open nav a:nth-child(4) {
+    --turn: 3;
+  }
+
+  .top.open nav a:nth-child(5) {
+    --turn: 4;
   }
 }
 
