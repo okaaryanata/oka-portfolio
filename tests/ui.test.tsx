@@ -467,6 +467,7 @@ test('the case study shows its screenshots, server size and terminal output as t
   for (const image of images) expect(image.getAttribute('alt')?.length).toBeGreaterThan(40);
   expect(screen.getByText(/4 vCPU, 16 GB RAM, 200 GB disk/)).toBeInTheDocument();
   expect(screen.getByLabelText('Output of svaha-status')).toHaveTextContent('== Workers');
+  expect(screen.getByLabelText('Output of svaha-status')).toHaveTextContent('PR 246');
   expect(screen.getByLabelText('Output of svaha-dispatch list')).toHaveTextContent('ROLE');
   expect(screen.queryByText(/Screenshot to add|\[VPS SIZE/)).not.toBeInTheDocument();
   for (const image of images)

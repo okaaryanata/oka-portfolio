@@ -58,16 +58,18 @@ export const terminals = {
   status: {
     command: 'svaha-status',
     caption:
-      'svaha-status over SSH shows the server and the workers. I cut the lists of open and finished jobs. “Dry run” here is only the default for jobs I start by hand. A schedule starts real jobs every 5 minutes.',
-    output: `== Svaha dev VPS  2026-12-23 01:32 UTC
-load     4.01 4.40 3.11  (4 vCPU)
-memory   1.9 of 15.6 GB used (14093 MB available)
-swap     772 MB used of 8191 MB
-disk     99G used of 193G (51%)
+      'svaha-status over SSH shows the server, the workers and the open jobs. A job stays active while its pull request is open, so 2 are active here with no worker busy. I left out the server’s name and the longer lists below, and shortened the job names and links. “Dry run” here is only the default for jobs I start by hand. A schedule starts real jobs every 5 minutes.',
+    output: `== Svaha dev VPS  2026-12-23 02:26 UTC
+load     4.75 3.89 2.75  (4 vCPU)
+memory   1.8 of 15.6 GB used (14182 MB available)
+swap     767 MB used of 8191 MB
+disk     98G used of 193G (51%)
 
 == Workers  (mode: dry run)
-workers  0 of 2   active  2 of 5   queued  3   starts today  17 of 40
+workers  0 of 2   active  2 of 5   queued  4   starts today  17 of 40
 PAUSED   codex until 2027-01-04 00:00 (usage limit)
+  > feat-card-c97i213z  (be, pr_open, PR 246)  fallback: claude
+  > feat-card-vsdip6pa  (be, pr_open, PR 245)  fallback: claude
 
 cost today (UTC, Claude runs): $5.44`,
   },
