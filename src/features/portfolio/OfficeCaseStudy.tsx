@@ -293,7 +293,7 @@ const stillWrong = [
   '13 of 128 pull requests didn’t pass CI on the first push that week.',
   'Codex doesn’t report its cost yet, so the cost figures cover Claude only.',
   'Autopilot has only one night behind it. On backend work I’m still the one who holds things up, because most of those changes wait for me.',
-  'With Codex paused, all backend work goes to the most expensive Claude model. By 9:25 on the first morning it had reached its daily limit, and the next cards had to wait.',
+  'With Codex paused by choice, all backend work went to the most expensive Claude model. I set my own cap on how many jobs that model can start in a day. By 9:25 on the first morning it had reached my cap, and the next cards had to wait.',
 ] as const;
 const results = [
   ['71 to 198', 'Jobs per hour with 1 agent and with 3'],
@@ -396,9 +396,10 @@ export function OfficeFlow() {
       <h3 className="office-subhead">Roles</h3>
       <Table label="Roles" columns={['Role', 'Agent', 'What it does']} rows={roles} />
       <p className="office-note">
-        When Codex reaches its usage limit, backend jobs and their reviews move to Claude. That’s
-        the case until January 4. The reviewer is still a separate session, but no longer a
-        different tool.
+        If Codex is paused or reaches its usage limit, backend jobs and their reviews run on Claude.
+        The reviewer is still a separate session then, but not a different tool. I paused Codex on
+        purpose until January 4, 2027, because my Claude usage limit was doubled until then and I
+        wanted to use the extra.
       </p>
     </section>
   );
