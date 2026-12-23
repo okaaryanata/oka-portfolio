@@ -128,8 +128,7 @@ export function Box({
   width: number;
   height: number;
   title: string;
-  /** A dry-run box has a dashed border, so it reads as not live without relying on colour. */
-  tone?: 'accent' | 'safe' | 'dry-run';
+  tone?: 'accent' | 'safe';
 }) {
   const drawing = use(DrawingContext)!;
   const { size, noteId } = drawing;
@@ -196,14 +195,8 @@ export function Arrowhead({ id }: { id: string }) {
     </defs>
   );
 }
-export function Arrow({ d, head, dryRun }: { d: string; head: string; dryRun?: boolean }) {
-  return (
-    <path
-      className={dryRun ? 'diagram-arrow dry-run' : 'diagram-arrow'}
-      d={d}
-      markerEnd={`url(#${head})`}
-    />
-  );
+export function Arrow({ d, head }: { d: string; head: string }) {
+  return <path className="diagram-arrow" d={d} markerEnd={`url(#${head})`} />;
 }
 export function Label({
   x,

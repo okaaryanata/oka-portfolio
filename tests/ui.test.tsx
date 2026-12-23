@@ -463,7 +463,7 @@ test('the agent office case study links back to the portfolio and to each of its
 test('the case study shows its screenshots, server size and terminal output as text', () => {
   render(<Office />);
   const images = screenshotsShown();
-  expect(images).toHaveLength(3);
+  expect(images).toHaveLength(4);
   for (const image of images) expect(image.getAttribute('alt')?.length).toBeGreaterThan(40);
   expect(screen.getByText(/4 vCPU, 16 GB RAM, 200 GB disk/)).toBeInTheDocument();
   expect(screen.getByLabelText('Output of svaha-status')).toHaveTextContent('== Workers');
@@ -471,7 +471,7 @@ test('the case study shows its screenshots, server size and terminal output as t
   expect(screen.queryByText(/Screenshot to add|\[VPS SIZE/)).not.toBeInTheDocument();
   for (const image of images)
     expect(image.closest('a')).toHaveAttribute('href', image.getAttribute('src'));
-  expect(screen.getAllByRole('link', { name: 'Open full size' })).toHaveLength(3);
+  expect(screen.getAllByRole('link', { name: 'Open full size' })).toHaveLength(4);
   expect(
     images
       .find((image) => image.getAttribute('src') === '/office/alerts-phone.jpg')
@@ -541,31 +541,29 @@ test('the case study draws the setup with a text version and says what still goe
   expect(details).toHaveTextContent('My Mac reaches the dev server over a private network');
   expect(details?.querySelectorAll('li')).toHaveLength(7);
   const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
-  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(4);
+  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(5);
   expect(screen.getByRole('table')).toHaveTextContent('Spec and design');
   expect(document.body.textContent).not.toMatch(/I review and (squash-)?merge|I merge/);
 });
-test('the case study says the autopilot is in dry run and draws it as not live', () => {
-  render(<Office />);
-  const section = screen.getByRole('region', { name: 'Autopilot, still in dry run' });
-  expect(section).toHaveTextContent('It hasn’t queued a card or merged a pull request yet.');
+test('the case study says the autopilot is live, what it did and what it left to me', () => {
+  const { container } = render(<Office />);
+  const section = screen.getByRole('region', { name: 'Autopilot, live since December 23' });
   expect(section.querySelectorAll('article')).toHaveLength(6);
-  expect(section.querySelector('.office-cards')).toHaveClass('dry-run');
+  expect(section).toHaveTextContent('It merged one by itself and left four to me.');
+  expect(section.querySelectorAll('.office-log > li')).toHaveLength(6);
   for (const diagram of screen.getAllByRole('group', {
     name: /How the agent office fits together/,
   })) {
-    const boxes = [...diagram.querySelectorAll('.diagram-box.dry-run .diagram-title')];
-    expect(boxes.map((node) => node.textContent)).toEqual(['Autopilot (dry run)']);
-    expect(diagram.querySelectorAll('.diagram-arrow.dry-run')).toHaveLength(3);
+    expect(diagram).toHaveTextContent('Autopilot');
+    expect(diagram).not.toHaveTextContent(/dry run/i);
   }
-  const css = readFileSync(resolve(import.meta.dirname, '../src/shared/styles/office.css'), 'utf8');
-  expect(css).toMatch(/\.diagram-box\.dry-run rect \{[^}]*stroke-dasharray/);
-  expect(css).toMatch(/\.diagram-arrow\.dry-run \{[^}]*stroke-dasharray/);
+  // Autopilot merges some changes without me, so no line may say that I approve every merge.
+  expect(container.textContent).not.toMatch(/review and my approval|still in dry run|would queue/);
 });
-test('the case study dates its older screenshots and figures', () => {
+test('the case study dates its screenshots and figures', () => {
   render(<Office />);
-  expect(screen.getByText(/Today view on December 16/)).toBeInTheDocument();
-  expect(screen.getByText(/CI and server view on December 15/)).toBeInTheDocument();
+  for (const view of ['Autopilot', 'Now', 'Today'])
+    expect(screen.getByText(new RegExp(`^${view} view on December 23`))).toBeInTheDocument();
   expect(screen.getByText(/Phone alerts from ntfy in mid-December/)).toBeInTheDocument();
   expect(screen.getByText(/svaha-dispatch list from December 15/)).toBeInTheDocument();
   expect(screen.getByText(/Measured on December 13 and 14/)).toBeInTheDocument();

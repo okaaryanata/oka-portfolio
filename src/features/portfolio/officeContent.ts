@@ -12,23 +12,32 @@ export interface Screenshot {
   className?: string;
 }
 export const screenshots = {
-  today: {
-    src: '/office/today-desktop.jpg',
-    alt: 'The Today view of the status page: three pull requests merged, four wasted runs, $2.04 spent and $1.02 per merged pull request (one of the three reported no cost, so only two count), the cost of each merged pull request, cost by hour, and a list of every job that ended today with its result, time and cost.',
+  autopilot: {
+    src: '/office/dashboard-autopilot.jpg',
+    alt: 'The Autopilot view of the dashboard, marked live. Today it merged one pull request and used one automatic fix. Below are the next card it would start, the pull requests left to me, and a list of its latest decisions with the reason for each.',
     caption:
-      'Today view on December 16: what merged, what was wasted and the cost per merged pull request. One of the three merged pull requests reported no cost, so the $1.02 figure counts only two. “No card” means the job started from a written note. “Dry run” means the same as in the terminal output at the top of this page.',
-    width: 2586,
-    height: 1600,
-    className: 'shot-today',
+      'Autopilot view on December 23 at 9:36 AM. I blurred the card titles. “Started” counts only the newest 50 decisions, so it isn’t the total for the night.',
+    width: 1424,
+    height: 801,
+    className: 'shot-dashboard',
   },
-  server: {
-    src: '/office/ci-desktop.jpg',
-    alt: 'The CI and server view of the status page: 61% of pull requests passed CI on the first push in the last 7 days, two runners online and free, nightly checks passed, and server load, memory, swap and disk against their alert levels.',
+  now: {
+    src: '/office/dashboard-now.jpg',
+    alt: 'The Now view of the dashboard. The headline says that nothing needs me, with 4 cards in the queue and 2 pull requests open. Below it: the server is fine, 17 jobs ended today with 8 merged and 2 failed, 17 of 40 job starts are used, and Codex is paused until January 4.',
     caption:
-      'CI and server view on December 15: first push pass rate, the product repo’s two runners, nightly checks and server health.',
-    width: 1600,
-    height: 1000,
-    className: 'shot-server',
+      'Now view on December 23 at 9:36 AM: what needs me, what is running and what is next. I blurred a card title.',
+    width: 1424,
+    height: 801,
+    className: 'shot-dashboard',
+  },
+  today: {
+    src: '/office/dashboard-today.jpg',
+    alt: 'The Today view of the dashboard for December 23: 17 jobs ended, with 8 merged, 5 reports, 2 failed and 2 pull requests open. Agent time was 1 hour 17 minutes, 7 of 8 merged without a rerun, and the cost was $14.4. A chart shows each job by the hour.',
+    caption:
+      'Today view on December 23 at 9:36 AM. It counts every job since midnight, not only the ones autopilot queued. The cost is the API list price of the tokens used.',
+    width: 1424,
+    height: 801,
+    className: 'shot-dashboard',
   },
   alerts: {
     src: '/office/alerts-phone.jpg',
@@ -49,15 +58,16 @@ export const terminals = {
   status: {
     command: 'svaha-status',
     caption:
-      'svaha-status over SSH shows the server and the workers. I cut the list of finished jobs. “Dry run” here is the default for jobs I start by hand, and a schedule starts real jobs every 5 minutes.',
-    output: `== Svaha dev VPS  2026-12-22 11:06 UTC
-load     6.84 6.18 5.44  (4 vCPU)
-memory   1.9 of 15.6 GB used (14041 MB available)
-swap     826 MB used of 8191 MB
-disk     135G used of 193G (71%)
+      'svaha-status over SSH shows the server and the workers. I cut the lists of open and finished jobs. “Dry run” here is only the default for jobs I start by hand. A schedule starts real jobs every 5 minutes.',
+    output: `== Svaha dev VPS  2026-12-23 01:32 UTC
+load     4.01 4.40 3.11  (4 vCPU)
+memory   1.9 of 15.6 GB used (14093 MB available)
+swap     772 MB used of 8191 MB
+disk     99G used of 193G (51%)
 
 == Workers  (mode: dry run)
-workers  0 of 2   active  0 of 5   queued  1   starts today  40 of 40
+workers  0 of 2   active  2 of 5   queued  3   starts today  17 of 40
+PAUSED   codex until 2027-01-04 00:00 (usage limit)
 
 cost today (UTC, Claude runs): $5.44`,
   },

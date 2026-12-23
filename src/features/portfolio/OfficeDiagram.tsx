@@ -7,15 +7,16 @@ import type { Details } from './Drawing';
 // What each box does. It shows when you point at the box, tap it or reach it with the keyboard.
 const officeDetails: Details = {
   'Claude lead session':
-    'Runs in Claude Duet, not on the server. It plans cards, reviews pull requests and checks the queue.',
+    'Runs in Claude Duet, not on the server. It plans cards, checks the queue and reviews the pull requests that wait for me.',
   Trello: 'Holds the cards, their priorities and the blocked work.',
-  'My Mac': 'Where I plan the work and approve merges.',
+  'My Mac': 'Where I plan the work and approve the merges that autopilot leaves to me.',
   'Model APIs': 'The Claude and Codex models that the agents call.',
   'GitHub · protected main':
     'Takes a change only as a pull request with the required check passing. Squash merge only.',
   ntfy: 'Sends the alerts to my phone.',
   'Google Drive': 'Keeps the daily encrypted backups.',
-  'Autopilot (dry run)': 'Reads cards, checks and reviews. For now it only logs what it would do.',
+  Autopilot:
+    'Queues the next cards, asks for reviews and sends failures back once. It merges small, low-risk changes by itself.',
   Dispatcher:
     'Runs every 5 minutes. It starts at most 2 agents at once and 40 new jobs a day, and each job links a card.',
   'Codex sandbox': 'Codex jobs run in here with the network off.',
@@ -33,7 +34,7 @@ const officeDetails: Details = {
     'Checks the server’s health every 10 minutes and alerts me through ntfy. Beszel keeps the charts.',
 };
 const officeDescription =
-  'My Mac reaches the dev VPS over a private network. A Claude lead session, which runs outside the server, writes Trello cards, sends jobs, and reviews pull requests. On the VPS, a dispatcher starts worker agents under a restricted user and opens their pull requests on GitHub. An autopilot runs beside it in dry run.';
+  'My Mac reaches the dev VPS over a private network. A Claude lead session, which runs outside the server, writes Trello cards, sends jobs, and reviews the pull requests that wait for me. On the VPS, a dispatcher starts worker agents under a restricted user and opens their pull requests on GitHub. An autopilot runs beside it: it queues cards from Trello and merges small, low-risk changes on GitHub.';
 function OfficeWide() {
   const head = 'office-arrow-wide';
   return (
@@ -82,11 +83,14 @@ function OfficeWide() {
       <Label x={230} y={254}>
         network
       </Label>
-      <Box x={322} y={120} width={258} height={48} title="Autopilot (dry run)" tone="dry-run" />
+      <Box x={322} y={120} width={258} height={48} title="Autopilot" />
       <Box x={600} y={120} width={258} height={48} title="Dispatcher" />
-      <Arrow head={head} d="M580 144 H598" dryRun />
-      <Arrow head={head} d="M322 144 H223" dryRun />
-      <Arrow head={head} d="M380 168 V186 H990 V60" dryRun />
+      <Arrow head={head} d="M580 144 H598" />
+      <Arrow head={head} d="M322 144 H223" />
+      <Arrow head={head} d="M380 168 V186 H990 V60" />
+      <Label x={888} y={206}>
+        merges small changes
+      </Label>
       <Arrow head={head} d="M858 136 H920 V46 H958" />
       <Label x={886} y={154}>
         pull requests
@@ -162,15 +166,18 @@ function OfficeTall() {
       <Label x={213} y={92}>
         sends jobs
       </Label>
-      <Arrow head={head} d="M150 266 V166" dryRun />
-      <Arrow head={head} d="M182 266 V202 H284 V166" dryRun />
+      <Arrow head={head} d="M150 266 V166" />
+      <Arrow head={head} d="M182 266 V202 H284 V166" />
+      <Label x={277} y={188} end>
+        merges
+      </Label>
       <Arrow head={head} d="M310 266 V166" />
       <Label x={317} y={188}>
         pull requests
       </Label>
-      <Box x={32} y={266} width={164} height={52} title="Autopilot (dry run)" tone="dry-run" />
+      <Box x={32} y={266} width={164} height={52} title="Autopilot" />
       <Box x={216} y={266} width={164} height={52} title="Dispatcher" />
-      <Arrow head={head} d="M196 292 H214" dryRun />
+      <Arrow head={head} d="M196 292 H214" />
       <rect className="diagram-fence" x={32} y={354} width={348} height={100} rx={12} />
       <Arrow head={head} d="M240 318 V336 H121 V364" />
       <Box x={42} y={366} width={158} height={52} title="Worker agents" tone="safe" />
@@ -215,7 +222,8 @@ export function OfficeDiagram() {
             </li>
             <li>
               A Claude lead session runs in Claude Duet, not on the server. It writes Trello cards,
-              sends jobs to the queue and reviews pull requests. It merges once I approve.
+              sends jobs to the queue and reviews the pull requests that wait for me. It merges them
+              once I approve.
             </li>
             <li>
               The dispatcher runs every 5 minutes. It starts at most 2 agents at once and 40 new
@@ -226,8 +234,8 @@ export function OfficeDiagram() {
               hosts on a list. Codex runs in a sandbox with the network off.
             </li>
             <li>
-              Autopilot runs after the dispatcher. It’s in dry run, so it only logs what it would
-              do. Its box and lines are dashed.
+              Autopilot runs after the dispatcher. It queues the next cards from Trello, asks for
+              reviews and merges small, low-risk changes by itself.
             </li>
             <li>
               Checked changes go to GitHub as pull requests. Four CI runners on the server test
