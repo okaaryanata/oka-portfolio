@@ -536,7 +536,14 @@ test('the case study draws the setup with a text version and says what still goe
   for (const production of productions)
     for (const part of ['Nginx', 'Web app', 'API, worker', 'Database', 'Cloudflare', 'Resend'])
       expect(production).toHaveTextContent(part);
-  expect(screen.getByText(/Production is a separate server/)).toBeInTheDocument();
+  expect(screen.getByText(/Production is a separate server/)).toHaveTextContent('temporary beta');
+  // The setup is only for demos, so the heading, the note and both drawings say so.
+  for (const production of productions)
+    expect(production).toHaveTextContent(/temporary beta.*for demo deployment/i);
+  expect(screen.getByRole('heading', { name: 'Production Temporary beta' })).toBeInTheDocument();
+  expect(
+    screen.getByText(/If the product works, I’ll improve the setup/, { selector: 'p' }),
+  ).toHaveTextContent('move it to Kubernetes');
   const details = screen.getByText('Read the drawing as text').closest('details');
   expect(details).toHaveTextContent('My Mac reaches the dev server over a private network');
   expect(details?.querySelectorAll('li')).toHaveLength(7);

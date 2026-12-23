@@ -449,7 +449,13 @@ export function OfficeSetup() {
           </li>
         ))}
       </ol>
-      <h3 className="office-subhead">Production</h3>
+      <h3 className="office-subhead office-beta">
+        Production <span className="badge">Temporary beta</span>
+      </h3>
+      <p className="office-note office-lead-in">
+        This production setup is temporary. It’s a beta for demo deployment. If the product works,
+        I’ll improve the setup and move it to Kubernetes.
+      </p>
       <ProductionDiagram />
       <div className="office-outcome">
         <div>

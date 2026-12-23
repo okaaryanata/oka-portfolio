@@ -263,7 +263,7 @@ const productionDetails: Details = {
   Resend: 'Sends the app’s email.',
 };
 const productionDescription =
-  'I deploy releases by hand to a separate production server. Nginx sits in front of Docker Compose, which runs the web app, the API and worker, and the database. The server uses Cloudflare and Resend.';
+  'This production setup is temporary, a beta for demo deployment. I deploy releases by hand to a separate server. Nginx sits in front of Docker Compose, which runs the web app, the API and worker, and the database. The server uses Cloudflare and Resend. If the product works, I’ll improve the setup and move it to Kubernetes.';
 function ProductionWide() {
   const head = 'production-arrow-wide';
   return (
@@ -272,7 +272,7 @@ function ProductionWide() {
       shape="wide"
       width={1180}
       height={150}
-      title="The production server"
+      title="The production server, a temporary beta"
       description={productionDescription}
       details={productionDetails}
     >
@@ -280,8 +280,11 @@ function ProductionWide() {
       <Box x={1} y={58} width={190} height={48} title="My Mac" />
       <rect className="diagram-zone" x={262} y={4} width={618} height={142} rx={16} />
       <text className="diagram-zone-title" x={282} y={28}>
-        Production · deployed by hand
+        Production, temporary beta
       </text>
+      <Label x={496} y={28}>
+        for demo deployment
+      </Label>
       <Arrow head={head} d="M191 82 H260" />
       <Label x={198} y={74}>
         releases,
@@ -313,7 +316,7 @@ function ProductionTall() {
       shape="tall"
       width={420}
       height={426}
-      title="The production server"
+      title="The production server, a temporary beta"
       description={productionDescription}
       details={productionDetails}
     >
@@ -321,8 +324,11 @@ function ProductionTall() {
       <Box x={120} y={10} width={180} height={52} title="My Mac" />
       <rect className="diagram-zone" x={10} y={112} width={400} height={212} rx={16} />
       <text className="diagram-zone-title" x={24} y={134}>
-        Production · deployed by hand
+        Production, temporary beta
       </text>
+      <Label x={236} y={134}>
+        for demo deployment
+      </Label>
       <Arrow head={head} d="M210 62 V110" />
       <Label x={217} y={92}>
         releases, by hand
@@ -350,9 +356,10 @@ export function ProductionDiagram() {
       <ProductionTall />
       <figcaption>
         <p>
-          Production is a separate server. Nginx sits in front of Docker Compose, which runs the
-          React web app, a Go API, a Go background worker and PostGIS. Cloudflare handles DNS, photo
-          storage and bot checks, and Resend sends app email. I deploy each release by hand.
+          Production is a separate server, and for now a temporary beta. Nginx sits in front of
+          Docker Compose, which runs the React web app, a Go API, a Go background worker and
+          PostGIS. Cloudflare handles DNS, photo storage and bot checks, and Resend sends app email.
+          I deploy each release by hand.
         </p>
       </figcaption>
     </figure>

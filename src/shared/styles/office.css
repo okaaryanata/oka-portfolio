@@ -223,6 +223,14 @@
   font-size: 1.5rem;
 }
 
+/* The badge keeps the text font and sits level with the heading. */
+.office-beta .badge {
+  margin-left: 0.4rem;
+  font: 600 0.9rem/1.8 var(--text);
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
 .office-table {
   overflow-x: auto;
   border: 1px solid var(--line);
