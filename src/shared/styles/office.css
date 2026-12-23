@@ -223,6 +223,14 @@
   font-size: 1.5rem;
 }
 
+/* The badge keeps the text font and sits level with the heading. */
+.office-beta .badge {
+  margin-left: 0.4rem;
+  font: 600 0.9rem/1.8 var(--text);
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
 .office-table {
   overflow-x: auto;
   border: 1px solid var(--line);
@@ -246,7 +254,7 @@
 
 @media (width >= 1000px) {
   .office-table th,
-  .office-table td:nth-child(2) {
+  .office-table td:nth-child(2):not(:last-child) {
     white-space: nowrap;
   }
 }
@@ -282,12 +290,6 @@
   background: var(--paper);
 }
 
-/* Dashed means not live yet, the same as in the drawing. */
-.office-cards.dry-run article {
-  border: 1.5px dashed color-mix(in srgb, var(--muted) 60%, var(--line));
-  background: none;
-}
-
 .office-cards h3 {
   margin-bottom: 0.4rem;
   font-size: 1.125rem;
@@ -318,9 +320,42 @@
   gap: 1.5rem;
 }
 
-.office-shots .shot > a {
+.shot-dashboard > a {
   overflow: hidden;
-  aspect-ratio: 8 / 5;
+  aspect-ratio: 16 / 9;
+}
+
+/* Autopilot's first night: what happened when, beside what the dashboard showed. */
+.office-night {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 3rem;
+  align-items: center;
+  margin-top: 2.75rem;
+}
+
+.office-log {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.office-log li {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  font-size: var(--office-small);
+  line-height: 1.6;
+}
+
+.office-log b {
+  font-variant-numeric: tabular-nums;
+}
+
+.office-log span {
+  color: var(--muted);
 }
 
 /* What I see away from the desk: phone alerts and the terminal. */
@@ -427,11 +462,6 @@
   stroke: color-mix(in srgb, var(--read) 55%, var(--line));
 }
 
-.diagram-box.dry-run rect {
-  stroke: var(--muted);
-  stroke-dasharray: 5 4;
-}
-
 .diagram-title {
   text-anchor: middle;
   fill: var(--ink);
@@ -488,10 +518,6 @@
   fill: none;
   stroke: var(--muted);
   stroke-width: 1.5;
-}
-
-.diagram-arrow.dry-run {
-  stroke-dasharray: 5 4;
 }
 
 .diagram-group {
@@ -770,6 +796,7 @@
 
   .office-summary > .wrap,
   .office-shots,
+  .office-night,
   .office-setup-head,
   .office-outcome {
     grid-template-columns: minmax(0, 1fr);
@@ -851,43 +878,28 @@
     background: var(--paper);
   }
 
-  .office-cards.dry-run {
-    border: 1.5px dashed color-mix(in srgb, var(--muted) 60%, var(--line));
-    background: none;
-  }
-
-  .office-cards article,
-  .office-cards.dry-run article {
+  .office-cards article {
     padding: 1.1rem 0;
     border: 0;
     border-radius: 0;
     background: none;
   }
 
-  .office-cards article + article,
-  .office-cards.dry-run article + article {
+  .office-cards article + article {
     border-top: 1px solid var(--line);
   }
 
   /* A whole dashboard is unreadable at this width, so show its main figures. The link opens it all. */
-  .office-shots .shot > a {
+  .shot-dashboard > a {
     aspect-ratio: 1;
     border: 1px solid var(--line);
   }
 
-  .office-shots .shot img {
+  .shot-dashboard img {
     width: 235%;
     max-width: none;
     border: 0;
     border-radius: 0;
-  }
-
-  .shot-today img {
-    margin-left: -43%;
-  }
-
-  .shot-server img {
-    margin-left: -52%;
   }
 
   .office-away .shot {

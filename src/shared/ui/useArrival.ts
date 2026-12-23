@@ -13,6 +13,7 @@ const pieces = [
   '.office-summary .wrap > div',
   '.office-steps > li',
   '.office-cards > article',
+  '.office-night > *',
   '.office-table',
   '.office-diagram',
   '.office-shots > .shot',
