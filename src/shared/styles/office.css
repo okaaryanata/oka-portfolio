@@ -254,7 +254,7 @@
 
 @media (width >= 1000px) {
   .office-table th,
-  .office-table td:nth-child(2) {
+  .office-table td:nth-child(2):not(:last-child) {
     white-space: nowrap;
   }
 }

@@ -458,7 +458,7 @@ test('the agent office case study links back to the portfolio and to each of its
     expect(container.querySelector(link.getAttribute('href')!), link.textContent).not.toBeNull();
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
   expect(nav.querySelectorAll('a')).toHaveLength(5);
-  expect(screen.getByRole('table')).toHaveTextContent('Codex');
+  expect(screen.getByRole('region', { name: 'Roles' })).toHaveTextContent('Codex');
 });
 test('the case study shows its screenshots, server size and terminal output as text', () => {
   render(<Office />);
@@ -549,7 +549,7 @@ test('the case study draws the setup with a text version and says what still goe
   expect(details?.querySelectorAll('li')).toHaveLength(7);
   const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
   expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(5);
-  expect(screen.getByRole('table')).toHaveTextContent('Spec and design');
+  expect(screen.getByRole('region', { name: 'Roles' })).toHaveTextContent('Spec and design');
   expect(document.body.textContent).not.toMatch(/I review and (squash-)?merge|I merge/);
 });
 test('the case study says the autopilot is live, what it did and what it left to me', () => {
@@ -566,6 +566,16 @@ test('the case study says the autopilot is live, what it did and what it left to
   }
   // Autopilot merges some changes without me, so no line may say that I approve every merge.
   expect(container.textContent).not.toMatch(/review and my approval|still in dry run|would queue/);
+});
+test('the case study lists the scheduled jobs and the scripts, and leaves out the security ones', () => {
+  render(<Office />);
+  const schedule = screen.getByRole('region', { name: 'Scheduled jobs' });
+  expect(schedule.querySelectorAll('tbody tr')).toHaveLength(9);
+  expect(schedule).toHaveTextContent('Daily, 3:30 AM');
+  const scripts = screen.getByRole('region', { name: 'Command line scripts' });
+  expect(scripts.querySelectorAll('tbody code')).toHaveLength(12);
+  for (const table of [schedule, scripts])
+    expect(table).not.toHaveTextContent(/token|secret|\bkey\b|proxy|harden|firewall/i);
 });
 test('the case study dates its screenshots and figures', () => {
   render(<Office />);

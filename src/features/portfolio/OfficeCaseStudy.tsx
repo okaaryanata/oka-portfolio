@@ -48,6 +48,44 @@ function Cards({ items }: { items: readonly (readonly [title: string, text: stri
     </div>
   );
 }
+function Table({
+  label,
+  columns,
+  rows,
+  code,
+}: {
+  label: string;
+  columns: readonly string[];
+  rows: readonly (readonly string[])[];
+  /** The first column holds commands. */
+  code?: boolean;
+}) {
+  return (
+    <div className="office-table" role="region" aria-label={label} tabIndex={0}>
+      <table>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column} scope="col">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, ...cells]) => (
+            <tr key={name}>
+              <th scope="row">{code ? <code>{name}</code> : name}</th>
+              {cells.map((cell) => (
+                <td key={cell}>{cell}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 const steps = [
   ['Card', 'A Trello card says what to build, for which role, and what could go wrong.'],
   ['Queue', 'Autopilot fills the queue from the Ready list, up to 40 new jobs a day.'],
@@ -189,16 +227,66 @@ const setup = [
   ],
   [
     'Monitoring',
-    'Every 10 minutes a script checks for stuck jobs, disk, memory, swap, load and Docker, and alerts my phone. Beszel keeps the charts for this dev server.',
+    'Scheduled checks alert my phone when something is wrong. Beszel keeps the charts for this dev server.',
   ],
-  [
-    'Backups',
-    'The office’s own data is encrypted and sent to Google Drive every day, and I get a reminder before an access token expires.',
-  ],
+  ['Backups', 'The office’s own data is encrypted before it goes to Google Drive.'],
   [
     'Benchmark',
     'I measured the first rounds of changes with fake agents, which use no tokens. The last run was December 14.',
   ],
+] as const;
+// Only what is switched on. Times are WITA, and the server itself runs on UTC.
+const schedule = [
+  ['Dispatcher', 'Every 5 minutes', 'Starts queued jobs when a slot is free.'],
+  [
+    'Autopilot',
+    'Every 5 minutes, after the dispatcher',
+    'Queues the next cards, asks for reviews and merges small, low-risk changes. At 7:00 AM it also sends me a summary.',
+  ],
+  [
+    'Status page data',
+    'Every minute',
+    'Collects the job, CI and server figures that the status page shows.',
+  ],
+  [
+    'Health check',
+    'Every 10 minutes',
+    'Looks for stuck jobs and checks disk, memory, swap, load and Docker. Alerts my phone.',
+  ],
+  [
+    'Site check',
+    'Every 5 minutes',
+    'Opens my public sites from outside and alerts my phone when one doesn’t answer.',
+  ],
+  ['Nightly CI', 'Daily, 3:00 AM', 'Runs the slowest checks for the product repo.'],
+  [
+    'Cleanup',
+    'Daily, 3:30 AM',
+    'Removes finished checkouts and old job folders. It keeps work that exists nowhere else.',
+  ],
+  [
+    'Office backup',
+    'Daily, 4:07 AM',
+    'Encrypts the office’s own data and sends it to Google Drive.',
+  ],
+  ['CI cache', 'Daily, 8:00 AM', 'Saves copies of the GitHub Actions that the CI runners use.'],
+] as const;
+const commands = [
+  ['svaha-queue', 'Puts one card in the queue, from the lead session or by hand.'],
+  [
+    'svaha-dispatch',
+    'Runs the queue. It also lists jobs, shows a worker’s questions, follows a log, and cancels or holds a job.',
+  ],
+  ['svaha-autopilot', 'Runs one round of autopilot.'],
+  ['svaha-status', 'Shows the server and the queue on one screen.'],
+  ['svaha-verify', 'Runs the CI checks on a change before it’s pushed.'],
+  ['svaha-pr-size', 'Counts how many lines a pull request would change.'],
+  ['svaha-contract', 'Cuts the API spec down to the parts one job needs.'],
+  ['svaha-heavy', 'Makes heavy commands wait their turn, so jobs don’t slow each other down.'],
+  ['svaha-worktree', 'Makes a separate checkout for a task from the latest main.'],
+  ['svaha-map', 'Refreshes the code map after merges.'],
+  ['svaha-sweep', 'Shows what the nightly cleanup would remove, and how much space that frees.'],
+  ['office-bench', 'Measures the office before and after a change with fake agents.'],
 ] as const;
 const stillWrong = [
   'In the week to December 23, 73 of 183 jobs ended without a merged change or a finished report. 40 failed my checks, 24 stopped to ask a question, and 9 failed or had their pull request closed.',
@@ -306,26 +394,7 @@ export function OfficeFlow() {
       <h3 className="office-subhead">How it fits together</h3>
       <OfficeDiagram />
       <h3 className="office-subhead">Roles</h3>
-      <div className="office-table" role="region" aria-label="Roles" tabIndex={0}>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Role</th>
-              <th scope="col">Agent</th>
-              <th scope="col">What it does</th>
-            </tr>
-          </thead>
-          <tbody>
-            {roles.map(([role, agent, work]) => (
-              <tr key={role}>
-                <th scope="row">{role}</th>
-                <td>{agent}</td>
-                <td>{work}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <Table label="Roles" columns={['Role', 'Agent', 'What it does']} rows={roles} />
       <p className="office-note">
         When Codex reaches its usage limit, backend jobs and their reviews move to Claude. That’s
         the case until January 4. The reviewer is still a separate session, but no longer a
@@ -449,6 +518,22 @@ export function OfficeSetup() {
           </li>
         ))}
       </ol>
+      <h3 className="office-subhead">What runs on a schedule</h3>
+      <p className="office-note office-lead-in">
+        These jobs start by themselves. Times are WITA (UTC+8).
+      </p>
+      <Table label="Scheduled jobs" columns={['Job', 'When', 'What it’s for']} rows={schedule} />
+      <h3 className="office-subhead">Command line scripts</h3>
+      <p className="office-note office-lead-in">
+        The office runs on its own scripts. The schedule, the lead session and the agents use them,
+        and I can run them over SSH.
+      </p>
+      <Table
+        label="Command line scripts"
+        columns={['Command', 'What it does']}
+        rows={commands}
+        code
+      />
       <h3 className="office-subhead office-beta">
         Production <span className="badge">Temporary beta</span>
       </h3>
