@@ -459,6 +459,7 @@ test('the agent office case study links back to the portfolio and to each of its
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
   expect(nav.querySelectorAll('a')).toHaveLength(5);
   expect(screen.getByRole('region', { name: 'Roles' })).toHaveTextContent('Codex');
+  expect(screen.getByText(/I paused Codex on purpose until January 4, 2027/)).toBeInTheDocument();
 });
 test('the case study shows its screenshots, server size and terminal output as text', () => {
   render(<Office />);

@@ -58,7 +58,7 @@ export const terminals = {
   status: {
     command: 'svaha-status',
     caption:
-      'svaha-status over SSH shows the server, the workers and the open jobs. A job stays active while its pull request is open, so 2 are active here with no worker busy. I left out the server’s name and the longer lists below, and shortened the job names and links. “Dry run” here is only the default for jobs I start by hand. A schedule starts real jobs every 5 minutes.',
+      'svaha-status over SSH shows the server, the workers and the open jobs. A job stays active while its pull request is open, so 2 are active here with no worker busy. I left out the server’s name and the longer lists below, and shortened the job names and links. “Usage limit” is what the script prints for any Codex pause. I paused it on purpose. “Dry run” here is only the default for jobs I start by hand. A schedule starts real jobs every 5 minutes.',
     output: `== Svaha dev VPS  2026-12-23 02:26 UTC
 load     4.75 3.89 2.75  (4 vCPU)
 memory   1.8 of 15.6 GB used (14182 MB available)
