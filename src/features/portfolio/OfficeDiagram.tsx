@@ -16,25 +16,26 @@ const officeDetails: Details = {
   ntfy: 'Sends the alerts to my phone.',
   'Google Drive': 'Keeps the daily encrypted backups.',
   Autopilot:
-    'Queues the next cards, asks for reviews and sends failures back once. It merges small, low-risk changes by itself.',
+    'Queues the next cards, asks for reviews and sends failures back for up to three fixes. It can merge small, low-risk changes.',
   Dispatcher:
-    'Runs every 5 minutes. It starts at most 2 agents at once and 40 new jobs a day, and each job links a card.',
+    'Runs every minute. It starts at most 2 agents at once and 120 new jobs a day, and each job links a card.',
   'Codex sandbox': 'Codex jobs run in here with the network off.',
   'Worker agents':
     'Claude Code and Codex. Each job gets its own checkout, and the user they run as has no GitHub key.',
   'Allow-list proxy':
     'The workers’ only way to the internet. It lets them reach only the hosts on a list.',
-  '4 CI runners': 'Self-hosted GitHub Actions runners. They run the checks on pull requests.',
+  'CI runners':
+    'Self-hosted GitHub Actions runners. They run the checks on pull requests, and share a CPU ceiling with the agents.',
   'Code map':
     'A map of the repo (codebase-memory) that agents search instead of reading whole files. It’s refreshed after merges.',
   'Rootless Docker': 'Runs the throwaway test databases, with PostGIS.',
   'Status page': 'A read-only page I check on my phone.',
-  Backup: 'Encrypts the office’s own data and sends it to Google Drive every day.',
+  Backup: 'Encrypts the job records and unmerged work, and sends them to Google Drive every day.',
   Monitoring:
     'Checks the server’s health every 10 minutes and alerts me through ntfy. Beszel keeps the charts.',
 };
 const officeDescription =
-  'My Mac reaches the dev VPS over a private network. A Claude lead session, which runs outside the server, writes Trello cards, sends jobs, and reviews the pull requests that wait for me. On the VPS, a dispatcher starts worker agents under a restricted user and opens their pull requests on GitHub. An autopilot runs beside it: it queues cards from Trello and merges small, low-risk changes on GitHub.';
+  'My Mac reaches the dev VPS over a private network. A Claude lead session, which runs outside the server, writes Trello cards, sends jobs, and reviews the pull requests that wait for me. On the VPS, a dispatcher starts worker agents under a restricted user and opens their pull requests on GitHub. An autopilot runs beside it: it queues cards from Trello and can merge low-risk changes on GitHub.';
 function OfficeWide() {
   const head = 'office-arrow-wide';
   return (
@@ -105,7 +106,7 @@ function OfficeWide() {
       <Arrow head={head} d="M451 306 V330" />
       <Box x={322} y={332} width={258} height={48} title="Allow-list proxy" />
       <Arrow head={head} d="M322 356 H223" />
-      <Box x={600} y={332} width={258} height={48} title="4 CI runners" />
+      <Box x={600} y={332} width={258} height={48} title="CI runners" />
       <Arrow head={head} d="M1100 58 V356 H860" />
       <Label x={888} y={348}>
         checks to run
@@ -188,7 +189,7 @@ function OfficeTall() {
       <Arrow head={head} d="M114 454 V476" />
       <Box x={32} y={478} width={164} height={52} title="Allow-list proxy" />
       <Arrow head={head} d="M32 504 H12 V772" />
-      <Box x={216} y={478} width={164} height={52} title="4 CI runners" />
+      <Box x={216} y={478} width={164} height={52} title="CI runners" />
       <Arrow head={head} d="M402 164 V504 H382" />
       <text className="diagram-label diagram-side" x={408} y={330} transform="rotate(90 408 330)">
         checks to run
@@ -226,8 +227,8 @@ export function OfficeDiagram() {
               once I approve.
             </li>
             <li>
-              The dispatcher runs every 5 minutes. It starts at most 2 agents at once and 40 new
-              jobs a day, and each job links a Trello card.
+              The dispatcher runs every minute. It starts at most 2 agents at once and 120 new jobs
+              a day, and each job links a Trello card.
             </li>
             <li>
               Worker agents run as a user with no GitHub key. A proxy lets that user reach only the
@@ -235,17 +236,17 @@ export function OfficeDiagram() {
             </li>
             <li>
               Autopilot runs after the dispatcher. It queues the next cards from Trello, asks for
-              reviews and merges small, low-risk changes by itself.
+              reviews and can merge low-risk changes.{' '}
             </li>
             <li>
-              Checked changes go to GitHub as pull requests. Four CI runners on the server test
-              them, with throwaway PostGIS databases. Main only takes a pull request with the
-              required check passing, squash merge only.
+              Checked changes go to GitHub as pull requests. CI runners on the server test them,
+              with throwaway PostGIS databases. Main only takes a pull request with the required
+              check passing, squash merge only.
             </li>
             <li>
               The server also has a code map for the agents, a status page, a 10-minute health
-              check, Beszel charts, phone alerts through ntfy and a daily encrypted backup of the
-              office’s own data to Google Drive.
+              check, an hourly CPU check, Beszel charts, phone alerts through ntfy and a daily
+              encrypted backup to Google Drive.
             </li>
           </ul>
         </details>
@@ -263,7 +264,7 @@ const productionDetails: Details = {
   Resend: 'Sends the app’s email.',
 };
 const productionDescription =
-  'This production setup is temporary, a beta for demo deployment. I deploy releases by hand to a separate server. Nginx sits in front of Docker Compose, which runs the web app, the API and worker, and the database. The server uses Cloudflare and Resend. If the product works, I’ll improve the setup and move it to Kubernetes.';
+  'A temporary beta for demo deployment, on a separate server that I deploy to by hand. Nginx sits in front of Docker Compose, which runs the web app, the API and worker, and the database. The server uses Cloudflare and Resend.';
 function ProductionWide() {
   const head = 'production-arrow-wide';
   return (
@@ -356,10 +357,9 @@ export function ProductionDiagram() {
       <ProductionTall />
       <figcaption>
         <p>
-          Production is a separate server, and for now a temporary beta. Nginx sits in front of
-          Docker Compose, which runs the React web app, a Go API, a Go background worker and
-          PostGIS. Cloudflare handles DNS, photo storage and bot checks, and Resend sends app email.
-          I deploy each release by hand.
+          Production is a separate server. Nginx sits in front of Docker Compose, which runs the
+          React web app, a Go API, a Go background worker and PostGIS. Cloudflare handles DNS, photo
+          storage and bot checks, and Resend sends app email.
         </p>
       </figcaption>
     </figure>

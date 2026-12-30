@@ -14,13 +14,16 @@ const pieces = [
   '.office-steps > li',
   '.office-cards > article',
   '.office-night > *',
+  '.problem-list > li',
+  '.cpu-chart',
+  '.office-cpu > *',
   '.office-table',
   '.office-diagram',
   '.office-shots > .shot',
   '.office-away > *',
   '.office-server',
   '.office-setup > li',
-  '.office-outcome > div',
+  '.office-results.wide',
 ].join();
 const steps = Array.from({ length: 21 }, (_, step) => step / 20);
 // Each piece below the screen waits unseen, then comes into place once, when enough of it is on

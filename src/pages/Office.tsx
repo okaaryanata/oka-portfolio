@@ -10,10 +10,12 @@ import {
   OfficeSetup,
   OfficeStatusPage,
 } from '../features/portfolio/OfficeCaseStudy';
+import { ProblemLog } from '../features/portfolio/ProblemLog';
 const subpage: Subpage = {
   label: 'Case study sections',
   links: [
     ['how', 'How it works'],
+    ['problems', 'Problems'],
     ['autopilot', 'Autopilot'],
     ['limits', 'Limits'],
     ['status-page', 'Status page'],
@@ -21,11 +23,11 @@ const subpage: Subpage = {
   ],
   sections: [
     ['how', 'how'],
+    ['problems', 'problems'],
     ['autopilot', 'autopilot'],
     ['limits', 'limits'],
     ['status-page', 'status-page'],
     ['setup', 'setup'],
-    ['still-wrong', 'setup'],
     ['results', 'setup'],
   ],
 };
@@ -41,6 +43,7 @@ export function Office() {
       <main id="main" className="office">
         <OfficeHero />
         <OfficeFlow />
+        <ProblemLog />
         <OfficeAutopilot />
         <OfficeLimits />
         <OfficeStatusPage />

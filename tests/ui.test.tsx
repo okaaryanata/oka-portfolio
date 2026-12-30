@@ -10,6 +10,7 @@ import { DeliveryTrace } from '../src/features/portfolio/DeliveryTrace';
 import { Home } from '../src/pages/Home';
 import { Projects } from '../src/pages/Projects';
 import { Office } from '../src/pages/Office';
+import { kinds, problems, stages } from '../src/features/portfolio/problems';
 import { Contact } from '../src/features/portfolio/Contact';
 import { Layout } from '../src/shared/ui/Layout';
 import { CatViewer } from '../src/features/cats/CatViewer';
@@ -457,9 +458,9 @@ test('the agent office case study links back to the portfolio and to each of its
   for (const link of nav.querySelectorAll('a'))
     expect(container.querySelector(link.getAttribute('href')!), link.textContent).not.toBeNull();
   expect(screen.getByRole('button', { name: 'Open menu' })).toBeInTheDocument();
-  expect(nav.querySelectorAll('a')).toHaveLength(5);
+  expect(nav.querySelectorAll('a')).toHaveLength(6);
   expect(screen.getByRole('region', { name: 'Roles' })).toHaveTextContent('Codex');
-  expect(screen.getByText(/I paused Codex on purpose until January 4, 2027/)).toBeInTheDocument();
+  expect(screen.getByText(/until December 25/)).toBeInTheDocument();
 });
 test('the case study shows its screenshots, server size and terminal output as text', () => {
   render(<Office />);
@@ -486,7 +487,7 @@ const edges = (rect: Element | null) => {
   );
   return { left, top, right: left + width, bottom: top + height };
 };
-test('the case study draws the setup with a text version and says what still goes wrong', () => {
+test('the case study draws the setup with a text version', () => {
   render(<Office />);
   // The styles show one layout at a time, so both have to name every part.
   const drawings = screen.getAllByRole('group', { name: /How the agent office fits together/ });
@@ -506,7 +507,7 @@ test('the case study draws the setup with a text version and says what still goe
       'Trello',
       'Allow-list proxy',
       'Code map',
-      '4 CI runners',
+      'CI runners',
       'Rootless Docker',
       'Status page',
       'Monitoring',
@@ -538,19 +539,15 @@ test('the case study draws the setup with a text version and says what still goe
   for (const production of productions)
     for (const part of ['Nginx', 'Web app', 'API, worker', 'Database', 'Cloudflare', 'Resend'])
       expect(production).toHaveTextContent(part);
-  expect(screen.getByText(/Production is a separate server/)).toHaveTextContent('temporary beta');
+  expect(screen.getByText(/Production is a separate server/)).toHaveTextContent('Nginx');
   // The setup is only for demos, so the heading, the note and both drawings say so.
   for (const production of productions)
     expect(production).toHaveTextContent(/temporary beta.*for demo deployment/i);
   expect(screen.getByRole('heading', { name: 'Production Temporary beta' })).toBeInTheDocument();
-  expect(
-    screen.getByText(/If the product works, I’ll improve the setup/, { selector: 'p' }),
-  ).toHaveTextContent('move it to Kubernetes');
+  expect(screen.getByText(/If the product works/)).toHaveTextContent('move it to Kubernetes');
   const details = screen.getByText('Read the drawing as text').closest('details');
   expect(details).toHaveTextContent('My Mac reaches the dev server over a private network');
   expect(details?.querySelectorAll('li')).toHaveLength(7);
-  const wrong = screen.getByRole('heading', { name: 'What still goes wrong' });
-  expect(wrong.nextElementSibling?.querySelectorAll('li')).toHaveLength(5);
   expect(screen.getByRole('region', { name: 'Roles' })).toHaveTextContent('Spec and design');
   expect(document.body.textContent).not.toMatch(/I review and (squash-)?merge|I merge/);
 });
@@ -560,6 +557,7 @@ test('the case study says the autopilot is live, what it did and what it left to
   expect(section.querySelectorAll('article')).toHaveLength(6);
   expect(section).toHaveTextContent('It merged one by itself and left four to me.');
   expect(section.querySelectorAll('.office-log > li')).toHaveLength(6);
+  expect(section).toHaveTextContent('Why those four kept new work from starting');
   for (const diagram of screen.getAllByRole('group', {
     name: /How the agent office fits together/,
   })) {
@@ -571,13 +569,113 @@ test('the case study says the autopilot is live, what it did and what it left to
 });
 test('the case study lists the scheduled jobs and the scripts, and leaves out the security ones', () => {
   render(<Office />);
-  const schedule = screen.getByRole('region', { name: 'Scheduled jobs' });
-  expect(schedule.querySelectorAll('tbody tr')).toHaveLength(9);
+  const schedule = screen.getByRole('region', { name: 'Scheduled jobs', hidden: true });
+  expect(schedule.querySelectorAll('tbody tr')).toHaveLength(10);
   expect(schedule).toHaveTextContent('Daily, 3:30 AM');
-  const scripts = screen.getByRole('region', { name: 'Command line scripts' });
-  expect(scripts.querySelectorAll('tbody code')).toHaveLength(12);
+  const scripts = screen.getByRole('region', { name: 'Command line scripts', hidden: true });
+  expect(scripts.querySelectorAll('tbody code')).toHaveLength(13);
   for (const table of [schedule, scripts])
     expect(table).not.toHaveTextContent(/token|secret|\bkey\b|proxy|harden|firewall/i);
+});
+test('the case study tells the CPU story with a chart, its cause and the changes', () => {
+  render(<Office />);
+  const section = screen.getByRole('region', { name: 'Held to 30% CPU for 18 hours' });
+  const chart = within(section).getByRole('img', { name: /CPU use per hour from December 28/ });
+  const bars = [...chart.querySelectorAll('li')];
+  expect(bars).toHaveLength(42);
+  // The highlighted night starts at 10 PM and ends at 10 AM, and the server was limited around it.
+  const idle = bars.filter((bar) => bar.classList.contains('idle'));
+  expect(idle[0]).toHaveAttribute('data-hour', 'Dec 28, 10 PM: 25%');
+  expect(idle.at(-1)).toHaveAttribute('data-hour', 'Dec 29, 9 AM: 25%');
+  expect(bars[9]).toHaveAttribute('data-hour', 'Dec 28, 3 PM: 98%');
+  expect(section.querySelectorAll('.office-log > li')).toHaveLength(6);
+  expect(section).toHaveTextContent('2.4 of the 4 cores');
+});
+test('the case study says that the checks did not get faster', () => {
+  const { container } = render(<Office />);
+  const row = container.querySelector('#problem-browser-tests-twice')!;
+  expect(row).toHaveTextContent('didn’t get faster');
+  expect(row).toHaveTextContent('8.8 minutes, up from 6.9');
+});
+test('every problem has its own id, a day inside a stage and a kind, newest first', () => {
+  expect(new Set(problems.map(({ id }) => id)).size).toBe(problems.length);
+  const days = problems.map(({ day }) => day);
+  expect(days).toEqual([...days].sort().reverse());
+  const starts = stages.map(({ from }) => from);
+  expect(starts).toEqual([...starts].sort().reverse());
+  expect(days.at(-1)! >= starts.at(-1)!).toBe(true);
+  for (const problem of problems) {
+    expect(problem.id).toMatch(/^[a-z]+(-[a-z]+)*$/);
+    expect(kinds).toHaveProperty(problem.kind);
+  }
+});
+test('the problems can be read by kind or by date, and an opened one stays open', () => {
+  const { container } = render(<Office />);
+  const list = within(container.querySelector<HTMLElement>('#all-problems')!);
+  const ids = () => [...container.querySelectorAll('.problem')].map((row) => row.id);
+  const groups = () =>
+    list.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent);
+  const all = problems.map(({ id }) => 'problem-' + id);
+  expect(list.getByRole('radio', { name: 'By problem' })).toBeChecked();
+  expect(groups()).toEqual(Object.values(kinds));
+  expect(ids().sort()).toEqual([...all].sort());
+  // In each kind the open problems come first.
+  for (const group of container.querySelectorAll('.problem-list')) {
+    const open = [...group.children].map((row) =>
+      Boolean(row.querySelector('.problem-state.open')),
+    );
+    expect(open).toEqual([...open].sort((one, other) => Number(other) - Number(one)));
+  }
+  // The fix is on the row itself, before anything is opened.
+  expect(container.querySelector('#problem-one-fix-only summary')).toHaveTextContent(
+    'up to three times',
+  );
+  expect(container.querySelectorAll('.problem details[open]')).toHaveLength(0);
+  fireEvent.click(list.getByRole('link', { name: 'disk space' }));
+  fireEvent.click(list.getByRole('radio', { name: 'By date' }));
+  expect(groups()).toEqual(stages.map(({ name }) => name));
+  expect(ids()).toEqual(all);
+  expect(container.querySelector('#all-problems')).toHaveTextContent('December 23 to 27, 2026');
+  expect(container.querySelector('#problem-disk-fills-up details')).toHaveAttribute('open');
+  // The groups no longer say the kind, so each row does.
+  expect(container.querySelector('#problem-disk-fills-up summary')).toHaveTextContent(kinds.server);
+});
+test('a link to one problem opens it, and the open ones are named above the list', () => {
+  history.replaceState(null, '', '#problem-disk-fills-up');
+  const { container } = render(<Office />);
+  expect(container.querySelector('#problem-disk-fills-up details')).toHaveAttribute('open');
+  expect(container.querySelectorAll('.problem details[open]')).toHaveLength(1);
+  const open = problems.filter((problem) => problem.open);
+  const sentence = container.querySelector('#still-wrong')!;
+  expect(sentence).toHaveTextContent(`${open.length} are still open`);
+  expect([...sentence.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(
+    open.map(({ id }) => '#problem-' + id),
+  );
+  for (const link of container.querySelectorAll('main a[href^="#"]'))
+    expect(container.querySelector(link.getAttribute('href')!), link.textContent).not.toBeNull();
+  // The biggest problem has its story on the page, so its row leads there.
+  expect(container.querySelector('#problem-cpu-limit a')).toHaveAttribute('href', '#cpu');
+});
+test('the problems travel to their new order where the browser can, and not with reduced motion', async () => {
+  const start = vi.fn((apply: () => void) => {
+    apply();
+    return { finished: Promise.resolve() };
+  });
+  Object.defineProperty(document, 'startViewTransition', { value: start, configurable: true });
+  const media = vi.spyOn(window, 'matchMedia');
+  try {
+    render(<Office />);
+    fireEvent.click(screen.getByRole('radio', { name: 'By date' }));
+    expect(start).not.toHaveBeenCalled();
+    media.mockImplementation((query) => ({ matches: false, media: query }) as MediaQueryList);
+    fireEvent.click(screen.getByRole('radio', { name: 'By problem' }));
+    expect(start).toHaveBeenCalledOnce();
+    expect(screen.getByRole('radio', { name: 'By problem' })).toBeChecked();
+    await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-regroup'));
+  } finally {
+    media.mockRestore();
+    Reflect.deleteProperty(document, 'startViewTransition');
+  }
 });
 test('the case study dates its screenshots and figures', () => {
   render(<Office />);
@@ -610,11 +708,11 @@ test('the case study header tab follows the section being read', () => {
   expect(currentLinks()).toEqual([]);
   for (const [section, tab] of [
     ['how', 'How it works'],
+    ['problems', 'Problems'],
     ['autopilot', 'Autopilot'],
     ['limits', 'Limits'],
     ['status-page', 'Status page'],
     ['setup', 'VPS setup'],
-    ['still-wrong', 'VPS setup'],
     ['results', 'VPS setup'],
   ]) {
     reached.push(section);
@@ -703,7 +801,7 @@ test('each box in the drawings explains itself on hover, tap and keyboard focus'
   fireEvent.pointerDown(document.body, { pointerType: 'touch' });
   expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   act(() => box.focus());
-  expect(screen.getByRole('tooltip')).toHaveTextContent('Runs every 5 minutes');
+  expect(screen.getByRole('tooltip')).toHaveTextContent('Runs every minute');
   fireEvent.keyDown(box, { key: 'ArrowRight' });
   expect(document.activeElement).not.toBe(box);
   expect(document.activeElement).toHaveClass('diagram-box', 'open');
