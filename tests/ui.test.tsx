@@ -666,12 +666,13 @@ test('the problems travel to their new order where the browser can, and not with
   try {
     render(<Office />);
     fireEvent.click(screen.getByRole('radio', { name: 'By date' }));
-    expect(start).not.toHaveBeenCalled();
-    media.mockImplementation((query) => ({ matches: false, media: query }) as MediaQueryList);
+    expect(start).toHaveBeenCalledOnce();
+    expect(screen.getByRole('radio', { name: 'By date' })).toBeChecked();
+    await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-regroup'));
+    media.mockImplementation((query) => ({ matches: true, media: query }) as MediaQueryList);
     fireEvent.click(screen.getByRole('radio', { name: 'By problem' }));
     expect(start).toHaveBeenCalledOnce();
     expect(screen.getByRole('radio', { name: 'By problem' })).toBeChecked();
-    await waitFor(() => expect(document.documentElement).not.toHaveAttribute('data-regroup'));
   } finally {
     media.mockRestore();
     Reflect.deleteProperty(document, 'startViewTransition');
