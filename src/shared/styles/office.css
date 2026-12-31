@@ -553,9 +553,18 @@
   margin-top: 0.6rem;
 }
 
-/* The biggest problem gets a dark band of its own in both themes. */
+/* The biggest problem gets a dark band of its own in both themes. The build works out light-dark()
+   once, on :root, so color-scheme alone leaves the light theme's text here. The colors are set again. */
 .office-story {
   color-scheme: dark;
+
+  --paper: #131e34;
+  --wash: #101b30;
+  --ink: #eaf1fd;
+  --muted: #a8b8d2;
+  --line: #26354f;
+  --accent: #8fb0ff;
+
   padding-block: clamp(2.5rem, 5vw, 4rem);
   border-block: 1px solid var(--line);
   background: var(--deep);
