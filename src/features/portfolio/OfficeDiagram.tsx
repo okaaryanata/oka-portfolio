@@ -21,13 +21,13 @@ const officeDetails: Details = {
     'Runs every minute. It starts at most 2 agents at once and 120 new jobs a day, and each job links a card.',
   'Codex sandbox': 'Codex jobs run in here with the network off.',
   'Worker agents':
-    'Claude Code and Codex. Each job gets its own checkout, and the user they run as has no GitHub key.',
+    'Claude Code and Codex. Each job gets its own checkout. Code and review jobs run as a user with no GitHub key.',
   'Allow-list proxy':
-    'The workers’ only way to the internet. It lets them reach only the hosts on a list.',
+    'The worker user’s only way to the internet. It lets that user reach only the hosts on a list.',
   'CI runners':
     'Self-hosted GitHub Actions runners. They run the checks on pull requests, and share a CPU ceiling with the agents.',
   'Code map':
-    'A map of the repo (codebase-memory) that agents search instead of reading whole files. It’s refreshed after merges.',
+    'A map of the repo (codebase-memory) that Claude agents search instead of reading whole files. It’s refreshed after merges.',
   'Rootless Docker': 'Runs the throwaway test databases, with PostGIS.',
   'Status page': 'A read-only page I check on my phone.',
   Backup: 'Encrypts the job records and unmerged work, and sends them to Google Drive every day.',
@@ -231,8 +231,8 @@ export function OfficeDiagram() {
               a day, and each job links a Trello card.
             </li>
             <li>
-              Worker agents run as a user with no GitHub key. A proxy lets that user reach only the
-              hosts on a list. Codex runs in a sandbox with the network off.
+              Code and review jobs run as a user with no GitHub key. A proxy lets that user reach
+              only the hosts on a list. Codex runs in a sandbox with the network off.
             </li>
             <li>
               Autopilot runs after the dispatcher. It queues the next cards from Trello, asks for
@@ -244,9 +244,9 @@ export function OfficeDiagram() {
               check passing, squash merge only.
             </li>
             <li>
-              The server also has a code map for the agents, a status page, a 10-minute health
-              check, an hourly CPU check, Beszel charts, phone alerts through ntfy and a daily
-              encrypted backup to Google Drive.
+              The server also has a code map for the Claude agents, a status page, a 10-minute
+              health check, an hourly CPU check, Beszel charts, phone alerts through ntfy and a
+              daily encrypted backup to Google Drive.
             </li>
           </ul>
         </details>
