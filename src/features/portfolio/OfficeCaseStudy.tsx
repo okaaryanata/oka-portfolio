@@ -181,11 +181,11 @@ const autopilot = [
   ],
   [
     'Failed checks',
-    'If CI or the review fails on a pull request, the details go back to the same agent. After three tries autopilot stops and waits for me.',
+    'If CI or the review fails on a pull request, the details go back to the same agent. After three tries autopilot stops and waits for me. A card that fails its checks before there’s a pull request is started again, also up to three times.',
   ],
   [
     'Merges',
-    'CI has to be green, on the pull request and on main, and the review has to pass. The card must be marked low or medium risk, and the change may only touch low-risk files, such as web page code, tests and images. Most backend code waits for me, and so do sign-in, payments, database changes and server setup.',
+    'CI has to be green, on the pull request and on main, and the review has to pass. The card must be marked low or medium risk, and the change may only touch low-risk files, such as web page code, tests and images. Most backend code waits for me, and so do sign-in, payments, database changes and server setup. My phone gets an alert when one of those is ready.',
   ],
   ['Releases', 'It can’t release or deploy. I do that by hand.'],
 ] as const;
@@ -212,7 +212,7 @@ const firstNight = [
 const limits = [
   [
     'Separate worker user',
-    'Code jobs run as a Linux user with no GitHub key and no access to my GitHub login, so a worker can’t push anything itself. The dispatcher does that, once the checks pass.',
+    'Code and review jobs run as a Linux user with no GitHub key and no access to my GitHub login, so a worker can’t push anything itself. The dispatcher does that, once the checks pass.',
   ],
   [
     'Internet allow list',
@@ -261,7 +261,7 @@ const cpuFixes = [
   ['CPU check', 'Reads the CPU use every hour from 10 AM to 9 PM and alerts me when it’s high.'],
   [
     'Test time limits',
-    'The check on main gets 35 minutes instead of 20, and single tests get longer too.',
+    'The check on main gets 50 minutes instead of 20, and single tests get longer too.',
   ],
 ] as const;
 const idleUse = [
@@ -290,7 +290,7 @@ const setup = [
   ],
   [
     'CI runners',
-    'Self-hosted GitHub Actions runners for the product, the office scripts and one other project. Heavy checks take turns, and the slowest tests run nightly.',
+    'Self-hosted GitHub Actions runners for the product, the office scripts and two of my other repos. Web tests take turns, one run at a time, and the slowest tests run nightly.',
   ],
   [
     'CI checks',
@@ -298,7 +298,7 @@ const setup = [
   ],
   [
     'Code map',
-    'Agents look up functions in a map of the repo (codebase-memory) instead of reading whole files. It’s refreshed after merges.',
+    'Claude agents look up functions in a map of the repo (codebase-memory) instead of reading whole files. It’s refreshed after merges.',
   ],
   [
     'Monitoring',
@@ -341,7 +341,11 @@ const schedule = [
     'Every 5 minutes',
     'Opens my public sites from outside and alerts my phone when one doesn’t answer.',
   ],
-  ['Nightly CI', 'Daily, 3:00 AM', 'Runs the slowest checks for the product repo.'],
+  [
+    'Nightly CI',
+    'Daily, around 6 to 10 AM',
+    'Runs every check on the product repo, the slow ones too. It’s set for 3:00 AM, but GitHub starts it hours late.',
+  ],
   [
     'Cleanup',
     'Daily, 3:30 AM',

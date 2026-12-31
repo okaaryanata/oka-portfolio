@@ -52,10 +52,11 @@ export const problems: readonly Problem[] = [
     open: 'web tests',
     kind: 'checks',
     title: 'Web tests time out when several checks run at once',
-    fix: 'I gave the tests more time on December 29. The next day two pull requests timed out anyway.',
+    fix: 'I gave the tests more time on December 29. The next day tests timed out on seven pull requests anyway.',
     details: {
       text: [
-        'In one, 4 of 260 browser tests ran out of time. In the other it was 1 of 1,053 unit tests. The same tests pass on a Mac. The CI runners share one server with the agents, so when several web checks run at once, each of them gets less CPU.',
+        'On one of them 4 of 260 browser tests ran out of time, on another 1 of 1,053 unit tests. All seven passed when the same code ran again, three of them only on the third run. The CI runners share one server with the agents, so when several checks run at once, each of them gets less CPU.',
+        'Browser tests already took turns. Since the afternoon of December 30 the unit tests do too, so one web run goes at a time, unless another has waited 15 minutes. Three of the seven timed out after that change.',
       ],
     },
   },
@@ -173,10 +174,11 @@ export const problems: readonly Problem[] = [
     open: 'backend approvals',
     kind: 'waiting',
     title: 'Most backend changes still need my approval',
-    fix: 'That’s my own rule, and it makes me the slow part.',
+    fix: 'That’s my own rule, and it makes me the slow part. Since December 30 my phone alerts me when one is ready.',
     details: {
       text: [
         'Autopilot may merge web page code, but not most of the backend. In the week after it went live, the median wait from passed API checks to the merge went up from 27 to 38 minutes. After web checks it fell from 9.8 minutes to 0.4.',
+        'The alert comes when a pull request has passed its checks and its review, but autopilot isn’t allowed to merge it. It doesn’t come between 2 and 7 AM. Before I had the alert, I had to look at the status page or wait for the 7 AM summary.',
       ],
     },
   },
